@@ -793,7 +793,8 @@
         <div class="vertical-pills">
           <button class="v-pill active" data-preset="chai" onclick="setPreset('chai')">☕ Chai Stall</button>
           <button class="v-pill" data-preset="canteen" onclick="setPreset('canteen')">🍛 College Canteen</button>
-          <button class="v-pill" data-preset="bakery" onclick="setPreset('bakery')">🥐 Bakery / Pharmacy</button>
+          <button class="v-pill" data-preset="bakery" onclick="setPreset('bakery')">🥐 Bakery</button>
+          <button class="v-pill" data-preset="pharmacy" onclick="setPreset('pharmacy')">💊 Pharmacy</button>
         </div>
       </div>
 
@@ -909,9 +910,10 @@
 
   <script>
     const PRESETS = {
-      chai:    { shop: "Selvam Tea Stall", sub: "செல்வம் டீ ஸ்டால் • Zero-Trust UPI Attribution", title: "Pour Chai & Bind QR Token", unit: "Cup", prices: [500, 1000, 1500, 2000, 5000] },
-      canteen: { shop: "Campus Canteen",   sub: "High-Rush Counter • Zero-Trust UPI Attribution", title: "Issue Meal Token & Bind QR", unit: "Tray", prices: [2000, 4000, 6000, 8000, 12000] },
-      bakery:  { shop: "Royal Bakery & Rx", sub: "Quick Checkout • Zero-Trust UPI Attribution",   title: "Bind Counter Token & Pack", unit: "Slot", prices: [2500, 5000, 10000, 20000, 50000] },
+      chai:     { shop: "Selvam Tea Stall",    sub: "செல்வம் டீ ஸ்டால் • Zero-Trust UPI Attribution", title: "Pour Chai & Bind QR Token", unit: "Cup",   prices: [500, 1000, 1500, 2000, 5000] },
+      canteen:  { shop: "College Canteen",     sub: "High-Rush Counter • Zero-Trust UPI Attribution", title: "Issue Meal Token & Bind QR", unit: "Tray",  prices: [2000, 4000, 6000, 8000, 12000] },
+      bakery:   { shop: "Fresh Bakes Counter", sub: "Quick Checkout • Zero-Trust UPI Attribution",   title: "Bind Counter Token & Pack", unit: "Token", prices: [2500, 5000, 10000, 20000, 50000] },
+      pharmacy: { shop: "CarePlus Pharmacy",   sub: "Rx Counter • Zero-Trust UPI Attribution",       title: "Bind Slip & Dispense",      unit: "Slip",  prices: [5000, 10000, 20000, 50000, 100000] },
     };
 
     const CUPS = [
@@ -927,7 +929,15 @@
     let currentPresetKey = "chai";
     let appState = {
       feed_up: true, window_seconds: 300, server_time: Math.floor(Date.now() / 1000),
-      hmac_status: "ok", orders: [], unmatched: [],
+      hmac_status: "ok",
+      vertical: { id: "chai", name: "Selvam Tea Stall", token_label: "Cup" },
+      shield: {
+        scams_blocked: 0,
+        money_protected_paise: 0,
+        hmac_integrity: "VERIFIED",
+        breakdown: { fake_screenshots: 0, utr_replays: 0, short_pays: 0, tampered_webhooks: 0 },
+      },
+      orders: [], unmatched: [],
       today: { received_paise: 0, not_received_paise: 0, closed_paise: 0, unmatched_paise: 0, late_paise: 0 },
     };
     let auditData = { checks: [], events: [] };
@@ -938,6 +948,9 @@
     let audioCtx = null;
 
     let isMockMode = false;
+    let mockInterval = null;
+    let sseConnected = false;
+    let activeEventSource = null;
     let networkOffline = false;
     let hasSeededAnnouncements = false;
     const announcedStates = new Map();
@@ -975,14 +988,24 @@
       toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
-    function setPreset(key) {
+    function setPreset(key, fromServer = false) {
+      if (!PRESETS[key]) return;
       currentPresetKey = key;
       const p = PRESETS[key];
       document.querySelectorAll(".v-pill").forEach(b => b.classList.toggle("active", b.dataset.preset === key));
       document.getElementById("shopHeading").textContent = p.shop;
       document.getElementById("shopSub").textContent = p.sub;
       document.getElementById("padTitle").textContent = p.title;
-      selectedAmountPaise = p.prices[1];
+      if (!fromServer) {
+        selectedAmountPaise = p.prices[1];
+        if (!isMockMode) {
+          fetch("/vertical", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ vertical: key }),
+          }).catch(() => {});
+        }
+      }
       renderOrderPad();
     }
 
@@ -1315,6 +1338,7 @@
 
     function renderShieldTelemetry() {
       const t = appState.today || {};
+      const shield = appState.shield || {};
       const checks = auditData.checks || [];
       const events = auditData.events || [];
       const paidCount = appState.orders.filter(o => o.state === "PAID").length;
@@ -1323,16 +1347,19 @@
       const rejectedChecks = checks.filter(c => c.result !== "PAID");
       const tamperedEvents = events.filter(e => e.event_type === "WEBHOOK_TAMPERED" || e.event_type === "WEBHOOK_REJECTED");
       const shortPayEvents = events.filter(e => e.event_type === "FEED_RECEIVED" && String(e.detail).includes("WRONG_AMOUNT"));
-      const blockedCount = rejectedChecks.length + tamperedEvents.length + shortPayEvents.length;
+      const fallbackBlockedCount = rejectedChecks.length + tamperedEvents.length + shortPayEvents.length;
 
-      const flaggedValue = appState.orders
+      const fallbackFlaggedValue = appState.orders
         .filter(o => isOrderFlagged(o) || (o.reason && o.reason.includes("received,")))
         .reduce((sum, o) => sum + o.amount_paise, 0);
+
+      const blockedCount = typeof shield.scams_blocked === "number" ? shield.scams_blocked : fallbackBlockedCount;
+      const protectedPaise = typeof shield.money_protected_paise === "number" ? shield.money_protected_paise : fallbackFlaggedValue;
 
       document.getElementById("statVerified").textContent = formatRupees(t.received_paise);
       document.getElementById("statVerifiedSub").textContent = `${paidCount} verified order${paidCount === 1 ? "" : "s"}`;
       document.getElementById("statBlocked").textContent = String(blockedCount);
-      document.getElementById("statProtected").textContent = formatRupees(flaggedValue);
+      document.getElementById("statProtected").textContent = formatRupees(protectedPaise);
       document.getElementById("statActive").textContent = `${activeCount} / 6`;
 
       const latestEvent = events[0];
@@ -1368,13 +1395,14 @@
     }
 
     function renderHeaderAndBadges() {
-      const offline = networkOffline || !appState.feed_up;
+      const integrity = appState.shield && appState.shield.hmac_integrity;
+      const offline = networkOffline || !appState.feed_up || integrity === "OFFLINE";
       document.body.classList.toggle("feed-offline", offline);
 
       const trust = document.getElementById("trustBadge");
       const text = document.getElementById("trustText");
       if (offline) { trust.className = "trust-pill trust-offline"; text.textContent = "Feed Offline — Outage Safe"; }
-      else if (appState.hmac_status === "tampered" || appState.hmac_status === "missing") { trust.className = "trust-pill trust-tampered"; text.textContent = "Tampered Webhook Blocked"; }
+      else if (integrity === "TAMPER_BLOCKED" || appState.hmac_status === "tampered" || appState.hmac_status === "missing") { trust.className = "trust-pill trust-tampered"; text.textContent = "Tampered Webhook Blocked"; }
       else { trust.className = "trust-pill trust-ok"; text.textContent = "Feed: Verified (HMAC)"; }
 
       const liveCount = appState.orders.filter(o => o.state === "WAITING").length;
@@ -1404,6 +1432,9 @@
 
     function applyState(next) {
       networkOffline = false;
+      if (next.vertical && next.vertical.id && PRESETS[next.vertical.id] && next.vertical.id !== currentPresetKey) {
+        setPreset(next.vertical.id, true);
+      }
       handleStateTransitions(next);
       appState = next;
       renderAll();
@@ -1417,25 +1448,59 @@
       } catch {}
     }
 
+    function deactivateMockMode() {
+      if (!isMockMode) return;
+      isMockMode = false;
+      if (mockInterval) { clearInterval(mockInterval); mockInterval = null; }
+      document.getElementById("mockBadge").style.display = "none";
+      document.getElementById("mockDock").classList.remove("visible");
+      hasSeededAnnouncements = false;
+      announcedStates.clear();
+      fetchAudit();
+      connectSse();
+    }
+
     async function pollState() {
-      if (isMockMode) return;
       try {
         const res = await fetch("/state");
         if (!res.ok) throw new Error();
-        applyState(await res.json());
+        const next = await res.json();
+        if (isMockMode) deactivateMockMode();
+        applyState(next);
       } catch {
-        if (!hasSeededAnnouncements) activateMockMode();
-        else { networkOffline = true; renderHeaderAndBadges(); }
+        if (!isMockMode && !hasSeededAnnouncements) activateMockMode();
+        else if (!isMockMode) { networkOffline = true; renderHeaderAndBadges(); }
       }
     }
 
-    function connectSse() {
-      if (isMockMode || typeof EventSource === "undefined") return;
-      try {
-        const es = new EventSource("/events");
-        es.onmessage = e => { try { applyState(JSON.parse(e.data)); fetchAudit(); } catch {} };
-      } catch {}
+    function closeSse() {
+      if (activeEventSource) {
+        activeEventSource.close();
+        activeEventSource = null;
+      }
+      sseConnected = false;
     }
+
+    function connectSse() {
+      if (isMockMode || sseConnected || typeof EventSource === "undefined") return;
+      try {
+        closeSse();
+        const es = new EventSource("/events");
+        activeEventSource = es;
+        sseConnected = true;
+        es.onmessage = e => {
+          try {
+            if (isMockMode) deactivateMockMode();
+            applyState(JSON.parse(e.data));
+            fetchAudit();
+          } catch {}
+        };
+        es.onerror = () => { closeSse(); };
+      } catch { closeSse(); }
+    }
+
+    window.addEventListener("beforeunload", closeSse);
+    window.addEventListener("pagehide", closeSse);
 
     function handleCsvClick(e) {
       if (!isMockMode) return;
@@ -1449,12 +1514,15 @@
     // --- Interactive Local Mock Mode ---
     let mockNextId = 3, mockRefNum = 1003, mockCredits = [];
     function activateMockMode() {
+      if (isMockMode) return;
       isMockMode = true;
       document.getElementById("mockBadge").style.display = "inline-block";
       document.getElementById("mockDock").classList.add("visible");
       const now = Math.floor(Date.now() / 1000);
       appState = {
         feed_up: true, window_seconds: 120, server_time: now, hmac_status: "verified",
+        vertical: { id: currentPresetKey, name: PRESETS[currentPresetKey].shop, token_label: PRESETS[currentPresetKey].unit },
+        shield: { scams_blocked: 0, money_protected_paise: 0, hmac_integrity: "VERIFIED", breakdown: { fake_screenshots: 0, utr_replays: 0, short_pays: 0, tampered_webhooks: 0 } },
         orders: [
           { id: 1, ref: "G1001", cup: 1, amount_paise: 1000, state: "WAITING", seconds_left: 94, reason: null, claimed_utr: null, paid_utr: null, created_at: now - 26, expires_at: now + 94, flagged: false },
           { id: 2, ref: "G1002", cup: 3, amount_paise: 1500, state: "PAID", seconds_left: 0, reason: "Auto-matched via SIM482910", claimed_utr: null, paid_utr: "SIM482910", created_at: now - 55, expires_at: now + 65, flagged: false },
@@ -1467,8 +1535,8 @@
       hasSeededAnnouncements = false;
       applyState(appState);
 
-      setInterval(() => {
-        if (!appState.feed_up) return;
+      mockInterval = setInterval(() => {
+        if (!isMockMode || !appState.feed_up) return;
         const t = Math.floor(Date.now() / 1000);
         appState.orders.forEach(o => {
           if (o.state === "WAITING") {
@@ -1554,10 +1622,10 @@
       if (!isMockMode) {
         fetchAudit();
         connectSse();
-        setInterval(pollState, 1000);
-        setInterval(fetchAudit, 3000);
       }
     });
+    setInterval(pollState, 1000);
+    setInterval(fetchAudit, 3000);
   </script>
 </body>
 </html>

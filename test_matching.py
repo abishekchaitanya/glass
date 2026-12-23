@@ -164,3 +164,38 @@ def test_api_hmac_signature_verification(client):
     )
     assert good.status_code == 200
     assert good.json()["status"] == "PAID"
+
+
+def test_api_fraud_shield_telemetry_and_reset(client):
+    o1 = client.post("/orders", json={"cup": 1, "amount_paise": 2000}).json()
+    # 1. Short-pay ₹5 on ₹20 -> ₹15 protected
+    client.post("/feed", json={"utr": "SIMSHORT1", "order_ref": o1["ref"], "amount_paise": 500})
+    # 2. Fake screenshot check -> ₹20 protected
+    client.post("/check", json={"order_id": o1["id"], "utr": "SIMFAKE99"})
+    # 3. Tampered webhook -> ₹10 protected
+    client.post(
+        "/feed",
+        content=json.dumps({"utr": "SIMBAD01", "order_ref": o1["ref"], "amount_paise": 1000}).encode(),
+        headers={"Content-Type": "application/json", "X-Feed-Signature": "bad"},
+    )
+
+    state = client.get("/state").json()
+    assert state["shield"]["scams_blocked"] == 3
+    assert state["shield"]["money_protected_paise"] == 4500
+    assert state["shield"]["hmac_integrity"] == "TAMPER_BLOCKED"
+
+    # Reset clears telemetry cleanly
+    client.post("/reset")
+    cleared = client.get("/state").json()
+    assert cleared["shield"]["scams_blocked"] == 0
+    assert cleared["shield"]["money_protected_paise"] == 0
+
+
+def test_api_vertical_switcher(client):
+    res = client.post("/vertical", json={"vertical": "canteen"})
+    assert res.status_code == 200
+    assert res.json()["token_label"] == "Tray"
+
+    client.post("/orders", json={"cup": 1, "amount_paise": 1000})
+    cup_data = client.get("/cup/1").json()
+    assert cup_data["vertical"]["name"] == "College Canteen"

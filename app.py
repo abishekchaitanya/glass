@@ -7,6 +7,7 @@ import hmac
 import io
 import json
 import os
+import socket
 import sqlite3
 import time
 from contextlib import asynccontextmanager, contextmanager
@@ -36,11 +37,40 @@ DB_PATH = os.getenv("GLASS_DB_PATH", str(BASE_DIR / "glass.db"))
 FEED_SECRET = os.getenv("GLASS_FEED_SECRET", "glass-demo-secret")
 REQUIRE_HMAC = os.getenv("GLASS_REQUIRE_HMAC", "0") == "1"
 
+VERTICALS: dict[str, dict[str, str]] = {
+    "chai": {"id": "chai", "name": "Selvam Tea Stall", "token_label": "Cup"},
+    "canteen": {"id": "canteen", "name": "College Canteen", "token_label": "Tray"},
+    "bakery": {"id": "bakery", "name": "Fresh Bakes Counter", "token_label": "Token"},
+    "pharmacy": {"id": "pharmacy", "name": "CarePlus Pharmacy", "token_label": "Slip"},
+}
+
 subscribers: set[asyncio.Queue[str]] = set()
 
 
 def now_ts() -> int:
     return int(time.time())
+
+
+def detect_lan_ip() -> str:
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.setblocking(False)
+        try:
+            s.connect(("8.8.8.8", 80))
+            ip = s.getsockname()[0]
+            if ip and not ip.startswith("127."):
+                return ip
+        finally:
+            s.close()
+    except OSError:
+        pass
+    try:
+        ip = socket.gethostbyname(socket.gethostname())
+        if ip and not ip.startswith("127."):
+            return ip
+    except OSError:
+        pass
+    return "127.0.0.1"
 
 
 def get_conn() -> sqlite3.Connection:
@@ -72,7 +102,7 @@ def db_tx():
     finally:
         conn.close()
 
-        
+
 def init_db() -> None:
     with db_tx() as conn:
         conn.executescript(
@@ -116,6 +146,14 @@ def init_db() -> None:
                 at INTEGER NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS fraud_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                kind TEXT NOT NULL,
+                amount_paise INTEGER NOT NULL,
+                detail TEXT NOT NULL,
+                at INTEGER NOT NULL
+            );
+
             CREATE TABLE IF NOT EXISTS meta (
                 key TEXT PRIMARY KEY,
                 value TEXT
@@ -128,6 +166,7 @@ def init_db() -> None:
             "feed_down_since": "",
             "next_ref_num": "1001",
             "last_feed_hmac": "ok",
+            "vertical": "chai",
         }
         for k, v in defaults.items():
             conn.execute("INSERT OR IGNORE INTO meta(key, value) VALUES (?, ?)", (k, v))
@@ -149,6 +188,19 @@ def log_audit(conn: sqlite3.Connection, event_type: str, detail: str, at: Option
     conn.execute(
         "INSERT INTO audit_log(event_type, detail, at) VALUES (?, ?, ?)",
         (event_type, detail, at or now_ts()),
+    )
+
+
+def record_fraud(
+    conn: sqlite3.Connection,
+    kind: str,
+    amount_paise: int,
+    detail: str,
+    at: Optional[int] = None,
+) -> None:
+    conn.execute(
+        "INSERT INTO fraud_events(kind, amount_paise, detail, at) VALUES (?, ?, ?, ?)",
+        (kind, max(0, amount_paise), detail, at or now_ts()),
     )
 
 
@@ -199,6 +251,8 @@ def build_state(conn: sqlite3.Connection, current_ts: Optional[int] = None) -> d
     down_raw = get_meta(conn, "feed_down_since", "")
     feed_down_since = int(down_raw) if down_raw else None
     hmac_status = get_meta(conn, "last_feed_hmac", "ok")
+    vertical_id = get_meta(conn, "vertical", "chai")
+    vertical_info = VERTICALS.get(vertical_id, VERTICALS["chai"])
 
     orders = load_orders(conn)
     credits = load_credits(conn)
@@ -241,6 +295,34 @@ def build_state(conn: sqlite3.Connection, current_ts: Optional[int] = None) -> d
                 }
             )
 
+    fraud_rows = conn.execute("SELECT kind, amount_paise FROM fraud_events").fetchall()
+    breakdown = {
+        "fake_screenshots": 0,
+        "utr_replays": 0,
+        "short_pays": 0,
+        "tampered_webhooks": 0,
+    }
+    money_protected_paise = 0
+    for r in fraud_rows:
+        money_protected_paise += r["amount_paise"]
+        kind = r["kind"]
+        if kind == "FAKE_SCREENSHOT":
+            breakdown["fake_screenshots"] += 1
+        elif kind == "UTR_REPLAY":
+            breakdown["utr_replays"] += 1
+        elif kind == "SHORT_PAY":
+            breakdown["short_pays"] += 1
+        elif kind == "TAMPERED_WEBHOOK":
+            breakdown["tampered_webhooks"] += 1
+
+    scams_blocked = len(fraud_rows)
+    if not feed_up:
+        hmac_integrity = "OFFLINE"
+    elif hmac_status == "tampered":
+        hmac_integrity = "TAMPER_BLOCKED"
+    else:
+        hmac_integrity = "VERIFIED"
+
     received_paise = sum(o.amount_paise for o in orders if o.state == "PAID")
     not_received_paise = sum(o.amount_paise for o in orders if o.state == "NOT_RECEIVED")
     closed_paise = sum(o.amount_paise for o in orders if o.state == "CLOSED")
@@ -250,6 +332,13 @@ def build_state(conn: sqlite3.Connection, current_ts: Optional[int] = None) -> d
         "window_seconds": window_seconds,
         "server_time": ts,
         "hmac_status": hmac_status,
+        "vertical": vertical_info,
+        "shield": {
+            "scams_blocked": scams_blocked,
+            "money_protected_paise": money_protected_paise,
+            "hmac_integrity": hmac_integrity,
+            "breakdown": breakdown,
+        },
         "orders": orders_payload,
         "unmatched": unmatched_payload,
         "today": {
@@ -258,6 +347,8 @@ def build_state(conn: sqlite3.Connection, current_ts: Optional[int] = None) -> d
             "closed_paise": closed_paise,
             "unmatched_paise": unmatched_paise,
             "late_paise": late_paise,
+            "scams_blocked": scams_blocked,
+            "money_protected_paise": money_protected_paise,
         },
     }
 
@@ -283,10 +374,7 @@ async def expiry_ticker() -> None:
             continue
         with db_tx() as conn:
             expired = run_expiry_if_needed(conn, now_ts())
-            if expired:
-                state = build_state(conn)
-            else:
-                state = None
+            state = build_state(conn) if expired else None
         if state is not None:
             await broadcast_state(state)
 
@@ -301,7 +389,7 @@ async def lifespan(_app: FastAPI):
         task.cancel()
 
 
-app = FastAPI(title="Glass Payment Checker", lifespan=lifespan)
+app = FastAPI(title="Glass Shield — Payment Attribution Engine", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -339,10 +427,38 @@ class DemoReq(BaseModel):
     window_seconds: int = Field(..., ge=5, le=3600)
 
 
+class VerticalReq(BaseModel):
+    vertical: str
+
+
 @app.get("/state")
 def get_state():
     with db_tx() as conn:
         return build_state(conn)
+
+
+@app.get("/network-info")
+def get_network_info(request: Request):
+    ip = detect_lan_ip()
+    port = request.url.port or 8000
+    return {
+        "ip": ip,
+        "port": port,
+        "lan_origin": f"http://{ip}:{port}",
+    }
+
+
+@app.post("/vertical")
+async def set_vertical(req: VerticalReq):
+    v = req.vertical.strip().lower()
+    if v not in VERTICALS:
+        raise HTTPException(status_code=400, detail=f"Unknown vertical. Choose from {list(VERTICALS.keys())}")
+    with db_tx() as conn:
+        set_meta(conn, "vertical", v)
+        log_audit(conn, "VERTICAL_SWITCH", f"Switched vertical to {VERTICALS[v]['name']}")
+        state = build_state(conn)
+    await broadcast_state(state)
+    return state["vertical"]
 
 
 @app.post("/orders")
@@ -371,12 +487,11 @@ async def create_order(req: CreateOrderReq):
             (ref, req.cup, req.amount_paise, ts, expires_at),
         )
         order_id = cur.lastrowid
-        log_audit(conn, "ORDER_CREATED", f"{ref} Cup {req.cup} for {req.amount_paise}p", ts)
+        log_audit(conn, "ORDER_CREATED", f"{ref} Token {req.cup} for {req.amount_paise}p", ts)
         state = build_state(conn, ts)
 
     await broadcast_state(state)
-    created = next(o for o in state["orders"] if o["id"] == order_id)
-    return created
+    return next(o for o in state["orders"] if o["id"] == order_id)
 
 
 @app.get("/cup/{cup}")
@@ -389,7 +504,9 @@ def get_cup_order(cup: int):
             (o for o in state["orders"] if o["cup"] == cup and o["state"] == "WAITING"),
             None,
         )
-        return waiting
+        if waiting is None:
+            return None
+        return {**waiting, "vertical": state["vertical"]}
 
 
 @app.post("/feed")
@@ -401,7 +518,10 @@ async def receive_feed(request: Request, req: FeedReq):
     if REQUIRE_HMAC and not sig:
         with db_tx() as conn:
             set_meta(conn, "last_feed_hmac", "missing")
+            record_fraud(conn, "TAMPERED_WEBHOOK", req.amount_paise, f"Missing HMAC for {req.utr}", ts)
             log_audit(conn, "WEBHOOK_REJECTED", "Missing X-Feed-Signature", ts)
+            state = build_state(conn, ts)
+        await broadcast_state(state)
         raise HTTPException(status_code=403, detail="Missing webhook signature")
 
     if sig is not None:
@@ -409,6 +529,7 @@ async def receive_feed(request: Request, req: FeedReq):
         if not hmac.compare_digest(sig.strip().lower(), expected.lower()):
             with db_tx() as conn:
                 set_meta(conn, "last_feed_hmac", "tampered")
+                record_fraud(conn, "TAMPERED_WEBHOOK", req.amount_paise, f"Bad HMAC for {req.utr}", ts)
                 log_audit(conn, "WEBHOOK_TAMPERED", f"Rejected invalid HMAC for UTR {req.utr}", ts)
                 state = build_state(conn, ts)
             await broadcast_state(state)
@@ -424,39 +545,53 @@ async def receive_feed(request: Request, req: FeedReq):
 
         existing = conn.execute("SELECT * FROM credits WHERE utr = ?", (cleaned_utr,)).fetchone()
         if existing:
+            record_fraud(conn, "UTR_REPLAY", req.amount_paise, f"Duplicate feed UTR {cleaned_utr}", ts)
             log_audit(conn, "FEED_DUPLICATE", f"Ignored duplicate UTR {cleaned_utr}", ts)
-            return {"status": "DUPLICATE_IGNORED", "utr": cleaned_utr}
+            state = build_state(conn, ts)
+            duplicate = True
+        else:
+            duplicate = False
+            conn.execute(
+                "INSERT INTO credits(utr, order_ref, amount_paise, received_at, order_id) VALUES (?, ?, ?, ?, NULL)",
+                (cleaned_utr, cleaned_ref, req.amount_paise, ts),
+            )
+            credit = Credit(
+                utr=cleaned_utr,
+                order_ref=cleaned_ref,
+                amount_paise=req.amount_paise,
+                received_at=ts,
+                order_id=None,
+            )
 
-        conn.execute(
-            "INSERT INTO credits(utr, order_ref, amount_paise, received_at, order_id) VALUES (?, ?, ?, ?, NULL)",
-            (cleaned_utr, cleaned_ref, req.amount_paise, ts),
-        )
-        credit = Credit(
-            utr=cleaned_utr,
-            order_ref=cleaned_ref,
-            amount_paise=req.amount_paise,
-            received_at=ts,
-            order_id=None,
-        )
+            feed_up = get_meta(conn, "feed_up", "1") == "1"
+            orders = load_orders(conn)
+            matched_order, status = match_incoming_credit(credit, orders, feed_up)
 
-        feed_up = get_meta(conn, "feed_up", "1") == "1"
-        orders = load_orders(conn)
-        matched_order, status = match_incoming_credit(credit, orders, feed_up)
+            if matched_order is not None:
+                save_order(conn, matched_order)
+                if status == "WRONG_AMOUNT" and req.amount_paise < matched_order.amount_paise:
+                    shortfall = matched_order.amount_paise - req.amount_paise
+                    record_fraud(
+                        conn,
+                        "SHORT_PAY",
+                        shortfall,
+                        f"Short-pay on {matched_order.ref}: {req.amount_paise}p vs {matched_order.amount_paise}p",
+                        ts,
+                    )
+            if credit.order_id is not None:
+                save_credit(conn, credit)
 
-        if matched_order is not None:
-            save_order(conn, matched_order)
-        if credit.order_id is not None:
-            save_credit(conn, credit)
-
-        log_audit(
-            conn,
-            "FEED_RECEIVED",
-            f"UTR {cleaned_utr} ({req.amount_paise}p, ref={cleaned_ref}) -> {status}",
-            ts,
-        )
-        state = build_state(conn, ts)
+            log_audit(
+                conn,
+                "FEED_RECEIVED",
+                f"UTR {cleaned_utr} ({req.amount_paise}p, ref={cleaned_ref}) -> {status}",
+                ts,
+            )
+            state = build_state(conn, ts)
 
     await broadcast_state(state)
+    if duplicate:
+        return {"status": "DUPLICATE_IGNORED", "utr": cleaned_utr}
     return {
         "status": status,
         "utr": cleaned_utr,
@@ -484,6 +619,13 @@ async def check_utr(req: CheckReq):
         if credit is not None and credit.order_id is not None:
             save_credit(conn, credit)
 
+        if result == "NOT_FOUND":
+            record_fraud(conn, "FAKE_SCREENSHOT", order.amount_paise, f"Fake/missing UTR {cleaned_utr} on {order.ref}", ts)
+        elif result in ("ALREADY_USED", "OTHER_ORDER"):
+            record_fraud(conn, "UTR_REPLAY", order.amount_paise, f"Replayed UTR {cleaned_utr} on {order.ref} ({result})", ts)
+        elif result == "WRONG_AMOUNT" and credit is not None and credit.amount_paise < order.amount_paise:
+            record_fraud(conn, "SHORT_PAY", order.amount_paise - credit.amount_paise, f"Short-pay UTR {cleaned_utr} on {order.ref}", ts)
+
         conn.execute(
             "INSERT INTO checks(order_id, utr, result, at) VALUES (?, ?, ?, ?)",
             (order.id, cleaned_utr, result, ts),
@@ -493,7 +635,7 @@ async def check_utr(req: CheckReq):
 
     await broadcast_state(state)
     updated_order = next(o for o in state["orders"] if o["id"] == req.order_id)
-    return {"result": result, "order": updated_order}
+    return {"result": result, "order": updated_order, "shield": state["shield"]}
 
 
 @app.post("/close")
@@ -573,6 +715,7 @@ async def reset_all():
         conn.execute("DELETE FROM credits")
         conn.execute("DELETE FROM orders")
         conn.execute("DELETE FROM audit_log")
+        conn.execute("DELETE FROM fraud_events")
         set_meta(conn, "feed_up", "1")
         set_meta(conn, "feed_down_since", "")
         set_meta(conn, "next_ref_num", "1001")
@@ -617,7 +760,11 @@ def get_audit():
             dict(r)
             for r in conn.execute("SELECT * FROM audit_log ORDER BY id DESC LIMIT 100").fetchall()
         ]
-    return {"checks": checks, "events": events}
+        fraud = [
+            dict(r)
+            for r in conn.execute("SELECT * FROM fraud_events ORDER BY id DESC LIMIT 100").fetchall()
+        ]
+    return {"checks": checks, "events": events, "fraud": fraud}
 
 
 @app.get("/export.csv")
@@ -627,7 +774,7 @@ def export_csv():
 
     buf = io.StringIO()
     writer = csv.writer(buf)
-    writer.writerow(["Type", "Ref/UTR", "Cup", "Amount (INR)", "State/Late", "Paid UTR", "Reason"])
+    writer.writerow(["Type", "Ref/UTR", "Token", "Amount (INR)", "State/Late", "Paid UTR", "Reason"])
     for o in state["orders"]:
         writer.writerow(
             [
@@ -655,7 +802,7 @@ def export_csv():
     return PlainTextResponse(
         content=buf.getvalue(),
         media_type="text/csv",
-        headers={"Content-Disposition": "attachment; filename=glass-day-end-tally.csv"},
+        headers={"Content-Disposition": "attachment; filename=glass-shield-tally.csv"},
     )
 
 
@@ -664,7 +811,7 @@ def root_page():
     counter = BASE_DIR / "counter.html"
     if counter.exists():
         return FileResponse(counter)
-    return {"message": "Glass backend running. Add counter.html and payer.html in this folder."}
+    return {"message": "Glass Shield backend running. Open /arena.html or drop in counter.html."}
 
 
 @app.get("/{filename}")

@@ -403,7 +403,7 @@
         <div class="meta-row"><span class="meta-k">Paid At</span><span id="rcptTime" class="meta-v">—</span></div>
         <div class="meta-row"><span class="meta-k">Bank Status</span><span class="meta-v" style="color:#147444;">Completed ✓</span></div>
 
-        <button class="done-btn" style="margin-top:16px;" onclick="resetToCheckout()">Done / Check Cup Again</button>
+        <button class="done-btn" style="margin-top:16px;" onclick="resetToCheckout()">Done / Watch for Next Order</button>
         <div id="discreetWatermark" class="discreet-dot">UPI Ref Verified</div>
       </div>
     </div>
@@ -426,6 +426,7 @@
     let activeOrder = null;
     let isMockMode = false;
     let countdownTimer = null;
+    let idlePollTimer = null;
     let secondsLeft = 0;
     let currentReceiptUtr = "";
 
@@ -448,12 +449,35 @@
       document.getElementById("amountInput").value = fullRupees > 5 ? 5 : Math.max(1, Math.floor(fullRupees / 2));
     }
 
+    function stopIdlePoll() {
+      if (idlePollTimer) {
+        clearInterval(idlePollTimer);
+        idlePollTimer = null;
+      }
+    }
+
+    function startIdlePoll() {
+      if (!idlePollTimer) {
+        idlePollTimer = setInterval(loadCupOrder, 1500);
+      }
+    }
+
     function showActiveOrder(order) {
+      stopIdlePoll();
       activeOrder = order;
+      const vName = (order.vertical && order.vertical.name) || "Selvam Tea Stall";
+      const tokLabel = (order.vertical && order.vertical.token_label) || "Cup";
+      const mNameEl = document.querySelector(".merchant-name");
+      const mAvatarEl = document.querySelector(".merchant-avatar");
+      const rcptToEl = document.querySelector(".receipt-to");
+      if (mNameEl) mNameEl.textContent = vName;
+      if (mAvatarEl) mAvatarEl.textContent = vName.charAt(0).toUpperCase();
+      if (rcptToEl) rcptToEl.textContent = `Paid to ${vName}`;
+
       document.getElementById("idleBody").style.display = "none";
       document.getElementById("activeOrderBody").style.display = "block";
       document.getElementById("cupDot").style.background = cupMeta.color;
-      document.getElementById("cupTitle").textContent = `Cup ${cupNum} • ${cupMeta.name}`;
+      document.getElementById("cupTitle").textContent = `${tokLabel} ${cupNum} • ${cupMeta.name}`;
       document.getElementById("refCode").textContent = `Ref: ${order.ref}`;
       document.getElementById("boundRefNote").textContent = order.ref;
       document.getElementById("amountInput").value = order.amount_paise % 100 === 0
@@ -481,6 +505,7 @@
       document.getElementById("idleBody").style.display = "block";
       document.getElementById("idleTitle").textContent = `Cup ${cupNum} (${cupMeta.name}) Is Free`;
       document.getElementById("idleCupNum").textContent = String(cupNum);
+      startIdlePoll();
     }
 
     function showReceipt({ utr, rupees, isFake }) {
@@ -489,8 +514,9 @@
       document.getElementById("receiptView").style.display = "block";
       document.getElementById("rcptAmount").textContent = `₹${rupees}`;
       document.getElementById("rcptUtr").textContent = utr;
+      const tokLabel = (activeOrder && activeOrder.vertical && activeOrder.vertical.token_label) || "Cup";
       document.getElementById("rcptRef").textContent = activeOrder ? activeOrder.ref : "—";
-      document.getElementById("rcptCup").textContent = `Cup ${cupNum} (${cupMeta.name})`;
+      document.getElementById("rcptCup").textContent = `${tokLabel} ${cupNum} (${cupMeta.name})`;
       document.getElementById("rcptTime").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       document.getElementById("copyBtn").textContent = "Copy";
       document.getElementById("discreetWatermark").textContent = isFake ? "Demo: Fake Screenshot (₹0 sent to bank feed)" : "NPCI UPI • Bank Feed Notified";
@@ -540,6 +566,7 @@
     }
 
     function resetToCheckout() {
+      stopIdlePoll();
       document.getElementById("receiptView").style.display = "none";
       document.getElementById("checkoutView").style.display = "block";
       loadCupOrder();
@@ -550,6 +577,8 @@
         const res = await fetch(`/cup/${cupNum}`);
         if (!res.ok) throw new Error("offline");
         const order = await res.json();
+        isMockMode = false;
+        document.getElementById("mockChip").style.display = "none";
         if (order && order.id) showActiveOrder(order);
         else showIdle();
       } catch {

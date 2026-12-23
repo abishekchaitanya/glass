@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glass Shield — Live FinTech Demo</title>
+  <script src="./qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #050a14;
+      --panel: #0c1426;
+      --border: #1e2d4d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --gold: #e5b85c;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); overflow: hidden; }
+    body { display: flex; flex-direction: column; }
+
+    /* Compact Header */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 8px 14px; background: #091122; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-icon {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: linear-gradient(135deg, #1d4ed8, #0f172a); border: 1px solid rgba(229, 184, 92, 0.55);
+      display: grid; place-items: center; font-size: 0.95rem;
+    }
+    .brand-title { font-size: 0.98rem; font-weight: 800; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+
+    .actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border); background: #13203b; color: var(--text);
+      padding: 6px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+      transition: filter 0.15s, border-color 0.15s;
+    }
+    .btn:hover { filter: brightness(1.15); border-color: #3b82f6; }
+    .btn-prep { background: linear-gradient(135deg, #1d4ed8, #1e3a8a); border-color: #60a5fa; }
+    .btn-qr { background: #172554; border-color: rgba(229, 184, 92, 0.6); color: #fef3c7; }
+    .btn-pitch.active { background: #1e293b; border-color: var(--gold); color: var(--gold); }
+    .btn-csv { background: #052e16; border-color: #166534; color: #bbf7d0; }
+
+    /* Collapsible Pitch Script */
+    .pitch-banner {
+      display: none; background: #0b162c; border-bottom: 1px solid var(--border);
+      padding: 8px 14px; font-size: 0.75rem; color: #e2e8f0; flex-shrink: 0;
+    }
+    .pitch-banner.open { display: block; }
+    .pitch-steps {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 12px;
+    }
+    .pitch-step { background: rgba(15, 23, 42, 0.75); border: 1px solid #1e293b; border-radius: 6px; padding: 5px 8px; line-height: 1.35; }
+    .pitch-step b { color: var(--gold); }
+
+    /* 3-Column Workspace */
+    .workspace {
+      flex: 1; min-height: 0; display: grid;
+      grid-template-columns: 38fr 26fr 36fr; gap: 10px; padding: 10px;
+    }
+    .col {
+      min-height: 0; display: flex; flex-direction: column;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .col-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 10px; background: #0f1a33; border-bottom: 1px solid var(--border);
+      font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
+      flex-shrink: 0;
+    }
+    .col iframe { width: 100%; flex: 1; min-height: 0; border: 0; background: #fff; }
+    .col-arena iframe { background: #070d1a; }
+
+    /* Center Phone Frame & Cup Switcher */
+    .col-phone {
+      background: radial-gradient(circle at top, #13213f, #070d1a);
+      padding: 8px 10px 10px; align-items: center;
+    }
+    .cup-switcher {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px;
+      width: 100%; margin-bottom: 8px; flex-shrink: 0;
+    }
+    .cup-pill {
+      border: 1px solid var(--border); background: #0f1930; color: var(--muted);
+      border-radius: 8px; padding: 5px 3px; font-size: 0.7rem; font-weight: 700;
+      cursor: pointer; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: 0.15s;
+    }
+    .cup-pill:hover { border-color: #60a5fa; color: #fff; }
+    .cup-pill.waiting {
+      background: rgba(34, 197, 94, 0.16); border-color: var(--green); color: #bbf7d0;
+      animation: cupPulse 1.6s infinite;
+    }
+    .cup-pill.selected {
+      background: #1d4ed8; border-color: #93c5fd; color: #ffffff; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35);
+    }
+    @keyframes cupPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.35); }
+      50% { box-shadow: 0 0 0 4px rgba(34, 197, 94, 0); }
+    }
+
+    .phone-chassis {
+      flex: 1; min-height: 0; width: 100%; max-width: 360px;
+      background: #020617; border: 3px solid #2a3958; border-radius: 28px;
+      padding: 10px 8px 12px; display: flex; flex-direction: column;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+    .phone-notch {
+      width: 74px; height: 6px; border-radius: 999px; background: #1e293b;
+      margin: 0 auto 8px; flex-shrink: 0;
+    }
+    .phone-screen {
+      flex: 1; min-height: 0; border-radius: 18px; overflow: hidden; background: #fff;
+      display: flex; flex-direction: column;
+    }
+    .phone-screen iframe { width: 100%; flex: 1; min-height: 0; border: 0; }
+
+    /* Judge Phone QR Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #0f172a; border: 1px solid #334155; border-radius: 16px;
+      max-width: 640px; width: 100%; padding: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h2 { margin: 0; font-size: 1.08rem; }
+    .modal-close {
+      background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+      border-radius: 8px; padding: 5px 10px; font-weight: 700; cursor: pointer;
+    }
+    .modal-origin {
+      background: #020617; border: 1px solid #1e293b; border-radius: 8px;
+      padding: 8px 12px; font-family: ui-monospace, monospace; font-size: 0.86rem;
+      color: #60a5fa; text-align: center; margin-bottom: 14px;
+    }
+    .qr-pair { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .qr-tile {
+      background: #111c33; border: 1px solid #22324f; border-radius: 12px;
+      padding: 12px; text-align: center;
+    }
+    .qr-tile h3 { margin: 0 0 8px; font-size: 0.9rem; color: #f8fafc; }
+    .qr-white {
+      display: inline-flex; padding: 10px; background: #fff; border-radius: 10px;
+      min-width: 170px; min-height: 170px; align-items: center; justify-content: center;
+    }
+    .qr-url {
+      margin-top: 8px; font-family: ui-monospace, monospace; font-size: 0.72rem;
+      color: #94a3b8; word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🛡️</div>
+      <div>
+        <div class="brand-title">Glass Shield — Live FinTech Demo</div>
+        <div class="brand-sub">Zero-Trust UPI Payment Attribution • 3-Surface Mission Control</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="prepBtn" class="btn btn-prep" onclick="prepDemo()">🚀 Prep 60s Judge Demo</button>
+      <button class="btn btn-qr" onclick="openQrModal()">📱 Judge Phone QR</button>
+      <button id="pitchBtn" class="btn btn-pitch" onclick="togglePitch()">📋 Pitch Script</button>
+      <a class="btn btn-csv" href="/export.csv" target="_blank">⬇ Day-End CSV</a>
+    </div>
+  </header>
+
+  <section id="pitchBanner" class="pitch-banner">
+    <div class="pitch-steps">
+      <div class="pitch-step"><b>1.</b> Click <em>Prep 60s Demo</em> &amp; tap <em>Voice &amp; Chime</em> on Counter</div>
+      <div class="pitch-step"><b>2.</b> Serve 3 cups: ₹10 Red (1), ₹15 Blue (2), ₹20 Green (3)</div>
+      <div class="pitch-step"><b>3.</b> Cup 1 Phone → <em>Fake Screenshot</em> → type UTR on Counter → Flag + Shield tick up</div>
+      <div class="pitch-step"><b>4.</b> Cup 2 Phone → <em>Pay Now</em> → turns green instantly + speaks aloud</div>
+      <div class="pitch-step"><b>5.</b> Arena → <em>Replay Last Used UTR</em> &amp; <em>Spoof Tampered Webhook</em> → both blocked</div>
+      <div class="pitch-step"><b>6.</b> Let Cup 3 drain or click <em>Short Pay ₹5</em> → alarm &amp; mismatch reason</div>
+      <div class="pitch-step"><b>7.</b> Switch Vertical (<em>Chai → Canteen → Pharmacy</em>) + download Day-End CSV</div>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <section class="col">
+      <div class="col-head"><span>Selvam's Counter</span><span>Live SSE</span></div>
+      <iframe id="counterFrame" src="/counter.html" title="Counter"></iframe>
+    </section>
+
+    <section class="col col-phone">
+      <div class="cup-switcher" id="cupSwitcher"></div>
+      <div class="phone-chassis">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <iframe id="payerFrame" src="/payer.html?cup=1" title="Customer Payer"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <section class="col col-arena">
+      <div class="col-head"><span>Cheat Arena &amp; Token QRs</span><span>1s Poll</span></div>
+      <iframe id="arenaFrame" src="/arena.html" title="Cheat Arena"></iframe>
+    </section>
+  </main>
+
+  <div id="qrModal" class="modal-backdrop" onclick="if(event.target===this) closeQrModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>📱 Scan on Phone (Same Wi-Fi / Hotspot)</h2>
+        <button class="modal-close" onclick="closeQrModal()">Close ✕</button>
+      </div>
+      <div id="modalOrigin" class="modal-origin">Detecting LAN IP…</div>
+      <div class="qr-pair">
+        <div class="qr-tile">
+          <h3>Customer Payer (Cup 1)</h3>
+          <div id="qrPayerBox" class="qr-white"></div>
+          <div id="qrPayerUrl" class="qr-url"></div>
+        </div>
+        <div class="qr-tile">
+          <h3>Selvam's Live Counter</h3>
+          <div id="qrCounterBox" class="qr-white"></div>
+          <div id="qrCounterUrl" class="qr-url"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedCup = 1;
+    let latestOrders = [];
+
+    function selectCup(cup) {
+      selectedCup = cup;
+      const frame = document.getElementById("payerFrame");
+      frame.src = `/payer.html?cup=${cup}`;
+      renderCupSwitcher();
+    }
+
+    function renderCupSwitcher() {
+      const container = document.getElementById("cupSwitcher");
+      let html = "";
+      for (let cup = 1; cup <= 6; cup++) {
+        const waiting = latestOrders.find(o => o.cup === cup && o.state === "WAITING");
+        const label = waiting
+          ? `${cup} • ₹${waiting.amount_paise % 100 === 0 ? waiting.amount_paise / 100 : (waiting.amount_paise / 100).toFixed(2)}`
+          : `Cup ${cup}`;
+        const classes = ["cup-pill"];
+        if (waiting) classes.push("waiting");
+        if (cup === selectedCup) classes.push("selected");
+        html += `<button class="${classes.join(" ")}" onclick="selectCup(${cup})">${label}</button>`;
+      }
+      container.innerHTML = html;
+    }
+
+    async function pollState() {
+      try {
+        const res = await fetch("/state");
+        if (!res.ok) return;
+        const data = await res.json();
+        latestOrders = data.orders || [];
+        renderCupSwitcher();
+      } catch {}
+    }
+
+    async function prepDemo() {
+      const btn = document.getElementById("prepBtn");
+      btn.disabled = true;
+      btn.textContent = "Resetting…";
+      try {
+        await fetch("/reset", { method: "POST" });
+        await fetch("/demo", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ window_seconds: 60 }),
+        });
+        document.getElementById("counterFrame").src = "/counter.html";
+        document.getElementById("payerFrame").src = `/payer.html?cup=${selectedCup}`;
+        document.getElementById("arenaFrame").src = "/arena.html";
+        await pollState();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Prep 60s Judge Demo";
+      }
+    }
+
+    function togglePitch() {
+      const banner = document.getElementById("pitchBanner");
+      const btn = document.getElementById("pitchBtn");
+      const isOpen = banner.classList.toggle("open");
+      btn.classList.toggle("active", isOpen);
+    }
+
+    async function openQrModal() {
+      document.getElementById("qrModal").classList.add("open");
+      let origin = location.origin;
+      try {
+        const res = await fetch("/network-info");
+        if (res.ok) {
+          const info = await res.json();
+          if (info.ip && info.ip !== "127.0.0.1" && info.lan_origin) {
+            origin = info.lan_origin;
+          }
+        }
+      } catch {}
+
+      document.getElementById("modalOrigin").textContent = origin;
+      const payerUrl = `${origin}/payer.html?cup=1`;
+      const counterUrl = `${origin}/counter.html`;
+      document.getElementById("qrPayerUrl").textContent = payerUrl;
+      document.getElementById("qrCounterUrl").textContent = counterUrl;
+
+      const pBox = document.getElementById("qrPayerBox");
+      const cBox = document.getElementById("qrCounterBox");
+      pBox.innerHTML = "";
+      cBox.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(pBox, { text: payerUrl, width: 150, height: 150, correctLevel: QRCode.CorrectLevel.M });
+        new QRCode(cBox, { text: counterUrl, width: 150, height: 150, correctLevel: QRCode.CorrectLevel.M });
+      }
+    }
+
+    function closeQrModal() {
+      document.getElementById("qrModal").classList.remove("open");
+    }
+
+    renderCupSwitcher();
+    pollState();
+    setInterval(pollState, 1500);
+  </script>
+</body>
+</html>

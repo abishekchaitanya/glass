@@ -3,37 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Glass — Cheat Arena & Cup QRs</title>
+  <title>Glass Shield — Cheat Arena & Token QRs</title>
   <script src="./qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #0b1120; --card: #131c31; --border: #24324d;
+      --bg: #070d1a; --card: #111b2e; --border: #22324f;
       --text: #f8fafc; --muted: #94a3b8;
       --green: #22c55e; --red: #ef4444; --amber: #f59e0b; --blue: #3b82f6;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-    h1 { margin: 0; font-size: 1.35rem; }
-    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
-    .pill { padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: var(--card); border: 1px solid var(--border); }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill { padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; background: var(--card); border: 1px solid var(--border); }
     .pill.up { border-color: var(--green); color: var(--green); }
     .pill.down { border-color: var(--amber); color: var(--amber); }
-    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 20px; }
-    button { cursor: pointer; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: #1e293b; color: var(--text); font-weight: 600; font-size: 0.9rem; transition: 0.15s; text-align: left; }
-    button:hover { filter: brightness(1.15); }
-    button small { display: block; font-weight: 400; color: var(--muted); margin-top: 3px; font-size: 0.75rem; }
-    .btn-danger { border-color: #7f1d1d; background: #450a0a; }
-    .btn-warn { border-color: #78350f; background: #451a03; }
-    .btn-good { border-color: #14532d; background: #052e16; }
-    .btn-blue { border-color: #1e3a8a; background: #172554; }
-    .qr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
-    .qr-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
-    .cup-tag { display: inline-block; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; }
-    .qr-box { background: #ffffff; padding: 10px; border-radius: 10px; display: inline-flex; justify-content: center; align-items: center; min-width: 156px; min-height: 156px; margin: 6px 0; }
-    .qr-status { font-size: 0.85rem; color: var(--muted); margin: 6px 0; min-height: 20px; }
-    .qr-link { color: #60a5fa; font-size: 0.8rem; text-decoration: none; display: inline-block; margin-top: 4px; }
-    .log-box { background: #020617; border: 1px solid var(--border); border-radius: 12px; padding: 12px; max-height: 220px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 0.82rem; }
+    .pill.bad { border-color: var(--red); color: var(--red); }
+
+    .shield-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .metric { background: linear-gradient(135deg, #111b2e, #0d1526); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .metric-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .metric-val { font-size: 1.45rem; font-weight: 800; margin-top: 4px; }
+    .v-green { color: var(--green); } .v-red { color: var(--red); } .v-blue { color: #60a5fa; }
+
+    .vertical-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .v-btn { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-weight: 600; font-size: 0.82rem; cursor: pointer; }
+    .v-btn.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; margin-bottom: 18px; }
+    button.atk { cursor: pointer; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border); background: #1e293b; color: var(--text); font-weight: 600; font-size: 0.88rem; transition: 0.15s; text-align: left; }
+    button.atk:hover { filter: brightness(1.15); }
+    button.atk small { display: block; font-weight: 400; color: var(--muted); margin-top: 3px; font-size: 0.74rem; }
+    .btn-danger { border-color: #7f1d1d !important; background: #450a0a !important; }
+    .btn-warn { border-color: #78350f !important; background: #451a03 !important; }
+    .btn-good { border-color: #14532d !important; background: #052e16 !important; }
+    .btn-blue { border-color: #1e3a8a !important; background: #172554 !important; }
+
+    .qr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .qr-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px; text-align: center; }
+    .cup-tag { display: inline-block; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.83rem; margin-bottom: 8px; }
+    .qr-box { background: #ffffff; padding: 10px; border-radius: 10px; display: inline-flex; justify-content: center; align-items: center; min-width: 150px; min-height: 150px; margin: 4px 0; }
+    .qr-status { font-size: 0.83rem; color: var(--muted); margin: 6px 0; min-height: 20px; }
+    .qr-link { color: #60a5fa; font-size: 0.78rem; text-decoration: none; display: inline-block; margin-top: 2px; }
+
+    .log-box { background: #020617; border: 1px solid var(--border); border-radius: 12px; padding: 12px; max-height: 200px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 0.8rem; }
     .log-row { padding: 4px 0; border-bottom: 1px solid #0f172a; }
     .ok { color: var(--green); } .err { color: var(--red); } .warn { color: var(--amber); }
   </style>
@@ -41,60 +56,88 @@
 <body>
   <header>
     <div>
-      <h1>Glass — Cheat Arena & Fixed Cup QRs</h1>
-      <div style="color: var(--muted); font-size: 0.85rem;">Scan any cup QR on a phone, or fire 1-click attacks against Selvam's counter</div>
+      <h1>🛡️ Glass Shield — Cheat Arena & Token QRs</h1>
+      <div class="sub" id="merchantSub">Physical-Token Payment Attribution • Selvam Tea Stall</div>
     </div>
     <div class="badges">
       <span id="feedBadge" class="pill up">Feed: UP</span>
       <span id="winBadge" class="pill">Window: 300s</span>
       <span id="lastUtrBadge" class="pill">Last Paid UTR: —</span>
-      <a href="/counter.html" class="pill" style="color:#fff;text-decoration:none;">Open Counter ↗</a>
+      <span id="qrBaseBadge" class="pill">Phone QR Base: …</span>
+      <a href="/counter.html" class="pill" style="color:#fff;text-decoration:none;background:#1d4ed8;border-color:#3b82f6;">Open Counter ↗</a>
     </div>
   </header>
 
+  <section class="shield-bar">
+    <div class="metric">
+      <div class="metric-label">Scams Blocked</div>
+      <div class="metric-val v-red" id="mScams">0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Money Protected</div>
+      <div class="metric-val v-green" id="mProtected">₹0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">HMAC Feed Integrity</div>
+      <div class="metric-val v-blue" id="mHmac">VERIFIED</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Verified Revenue</div>
+      <div class="metric-val" id="mRev">₹0</div>
+    </div>
+  </section>
+
+  <section class="vertical-bar">
+    <span style="font-size:0.8rem;color:var(--muted);font-weight:700;">VERTICAL:</span>
+    <button class="v-btn active" id="v-chai" onclick="switchVertical('chai')">☕ Chai Stall (Cups)</button>
+    <button class="v-btn" id="v-canteen" onclick="switchVertical('canteen')">🍛 College Canteen (Trays)</button>
+    <button class="v-btn" id="v-bakery" onclick="switchVertical('bakery')">🥐 Bakery (Tokens)</button>
+    <button class="v-btn" id="v-pharmacy" onclick="switchVertical('pharmacy')">💊 Pharmacy (Slips)</button>
+  </section>
+
   <section class="controls">
-    <button class="btn-blue" onclick="setDemoWindow(60)">
-      ⏱ Set 60s Demo Window
-      <small>Applies to all new orders (for 2-min pitch)</small>
+    <button class="atk btn-blue" onclick="prepJudgeDemo()">
+      🚀 1-Click Prep Judge Demo
+      <small>Resets data + sets 60s window instantly</small>
     </button>
-    <button class="btn-warn" onclick="attackShortPay()">
-      💸 Short Pay ₹5 on Active Cup
-      <small>Rule 7: Sends ₹5 against active order ref</small>
+    <button class="atk btn-warn" onclick="attackShortPay()">
+      💸 Short Pay ₹5 on Active Token
+      <small>Rule 7: Partial payment leaves WAITING</small>
     </button>
-    <button class="btn-danger" onclick="attackReplay()">
+    <button class="atk btn-danger" onclick="attackReplay()">
       🔁 Replay Last Used UTR
-      <small>Rule 4: Reuses paid UTR on feed + /check</small>
+      <small>Rule 4: Reuses paid UTR on /feed + /check</small>
     </button>
-    <button class="btn-danger" onclick="attackFakeClaim()">
+    <button class="atk btn-danger" onclick="attackFakeClaim()">
       🖼️ Claim Fake Screenshot UTR
-      <small>Req 4: Checks nonexistent UTR → flags immediately</small>
+      <small>Req 4: Nonexistent UTR → flagged immediately</small>
     </button>
-    <button class="btn-good" onclick="attackStallQr()">
-      🏪 Pay Stall QR (No Order Ref)
-      <small>Rule 3: Credit arrives unmatched until typed</small>
+    <button class="atk btn-good" onclick="attackStallQr()">
+      🏪 Pay Stall QR (No Ref)
+      <small>Rule 3: Unmatched until Selvam types UTR</small>
     </button>
-    <button class="btn-danger" onclick="attackTamperedHmac()">
+    <button class="atk btn-danger" onclick="attackTamperedHmac()">
       🛡️ Spoof Tampered Webhook
-      <small>Security: Bad X-Feed-Signature → 403 rejected</small>
+      <small>HMAC: Invalid signature → 403 blocked</small>
     </button>
-    <button id="feedToggleBtn" class="btn-warn" onclick="toggleFeed()">
+    <button id="feedToggleBtn" class="atk btn-warn" onclick="toggleFeed()">
       📡 Toggle Bank Feed Down
       <small>Rule 11: Grey outage mode, pauses expiry</small>
     </button>
-    <button onclick="resetDemo()">
+    <button class="atk" onclick="resetDemo()">
       🧹 Reset All Data
-      <small>Clears orders, credits, and audit trail</small>
+      <small>Clears orders, credits, shield telemetry</small>
     </button>
   </section>
 
   <section class="qr-grid" id="qrGrid"></section>
 
   <div class="log-box" id="logBox">
-    <div class="log-row">Arena ready. Waiting for live state...</div>
+    <div class="log-row">Glass Shield Arena ready. Connect counter.html to begin.</div>
   </div>
 
   <script>
-    const CUPS = [
+    const TOKENS = [
       { id: 1, name: "Red", color: "#ef4444", bg: "#450a0a" },
       { id: 2, name: "Blue", color: "#3b82f6", bg: "#172554" },
       { id: 3, name: "Green", color: "#22c55e", bg: "#052e16" },
@@ -103,11 +146,25 @@
       { id: 6, name: "Orange", color: "#f97316", bg: "#431407" },
     ];
 
-    let state = { feed_up: true, window_seconds: 300, orders: [], unmatched: [] };
+    let state = {
+      feed_up: true,
+      window_seconds: 300,
+      vertical: { id: "chai", name: "Selvam Tea Stall", token_label: "Cup" },
+      shield: { scams_blocked: 0, money_protected_paise: 0, hmac_integrity: "VERIFIED" },
+      orders: [],
+      today: { received_paise: 0 },
+    };
     let lastPaidUtr = null;
+    let qrBaseOrigin = location.origin;
+    let activeEventSource = null;
+    const isEmbedded = window.self !== window.top;
 
     function randUtr(prefix = "SIM") {
       return prefix + Math.floor(100000 + Math.random() * 900000);
+    }
+
+    function fmtRs(paise) {
+      return "₹" + ((paise || 0) / 100).toFixed((paise || 0) % 100 === 0 ? 0 : 2);
     }
 
     function addLog(msg, cls = "") {
@@ -122,31 +179,64 @@
     function renderQrCards() {
       const grid = document.getElementById("qrGrid");
       grid.innerHTML = "";
-      CUPS.forEach(cup => {
-        const url = `${location.origin}/payer.html?cup=${cup.id}`;
+      TOKENS.forEach(tok => {
+        const qrUrl = `${qrBaseOrigin}/payer.html?cup=${tok.id}`;
+        const linkUrl = `/payer.html?cup=${tok.id}`;
         const card = document.createElement("div");
         card.className = "qr-card";
         card.innerHTML = `
-          <span class="cup-tag" style="background:${cup.bg};color:${cup.color};border:1px solid ${cup.color}">
-            Cup ${cup.id} • ${cup.name}
+          <span class="cup-tag" id="tag-cup-${tok.id}" style="background:${tok.bg};color:${tok.color};border:1px solid ${tok.color}">
+            Cup ${tok.id} • ${tok.name}
           </span>
-          <div class="qr-box" id="qr-cup-${cup.id}"></div>
-          <div class="qr-status" id="status-cup-${cup.id}">Idle</div>
-          <a class="qr-link" href="${url}" target="_blank">Open Payer Page ↗</a>
+          <div class="qr-box" id="qr-cup-${tok.id}"></div>
+          <div class="qr-status" id="status-cup-${tok.id}">Idle</div>
+          <a class="qr-link" href="${linkUrl}" target="_blank">Open Payer Page ↗</a>
         `;
         grid.appendChild(card);
 
-        const target = document.getElementById(`qr-cup-${cup.id}`);
+        const target = document.getElementById(`qr-cup-${tok.id}`);
         if (typeof QRCode !== "undefined") {
-          new QRCode(target, { text: url, width: 136, height: 136, correctLevel: QRCode.CorrectLevel.M });
+          new QRCode(target, { text: qrUrl, width: 130, height: 130, correctLevel: QRCode.CorrectLevel.M });
         } else {
-          target.innerHTML = `<div style="color:#0f172a;font-size:12px;padding:8px;">Save <b>qrcode.min.js</b><br>in glass/ folder<br>for offline QR</div>`;
+          target.innerHTML = `<div style="color:#0f172a;font-size:12px;padding:8px;">Missing qrcode.min.js</div>`;
         }
       });
     }
 
+    async function loadNetworkInfo() {
+      const badge = document.getElementById("qrBaseBadge");
+      try {
+        const res = await fetch("/network-info");
+        if (!res.ok) throw new Error("netinfo");
+        const info = await res.json();
+        const isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+        if (isLocal && info.ip && info.ip !== "127.0.0.1" && info.lan_origin) {
+          qrBaseOrigin = info.lan_origin;
+          renderQrCards();
+          applyState(state);
+        }
+      } catch {}
+      if (badge) badge.textContent = `Phone QR Base: ${qrBaseOrigin}`;
+    }
+
     function applyState(next) {
       state = next;
+      const v = state.vertical || { id: "chai", name: "Selvam Tea Stall", token_label: "Cup" };
+      const sh = state.shield || { scams_blocked: 0, money_protected_paise: 0, hmac_integrity: "VERIFIED" };
+
+      document.getElementById("merchantSub").textContent = `Physical-Token Payment Attribution • ${v.name}`;
+      ["chai", "canteen", "bakery", "pharmacy"].forEach(id => {
+        const el = document.getElementById(`v-${id}`);
+        if (el) el.classList.toggle("active", id === v.id);
+      });
+
+      document.getElementById("mScams").textContent = sh.scams_blocked;
+      document.getElementById("mProtected").textContent = fmtRs(sh.money_protected_paise);
+      document.getElementById("mRev").textContent = fmtRs(state.today?.received_paise || 0);
+      const hmacEl = document.getElementById("mHmac");
+      hmacEl.textContent = sh.hmac_integrity;
+      hmacEl.className = `metric-val ${sh.hmac_integrity === "TAMPER_BLOCKED" ? "v-red" : sh.hmac_integrity === "OFFLINE" ? "" : "v-blue"}`;
+
       const feedBadge = document.getElementById("feedBadge");
       feedBadge.textContent = state.feed_up ? "Feed: UP" : "Feed: DOWN (Paused)";
       feedBadge.className = `pill ${state.feed_up ? "up" : "down"}`;
@@ -159,11 +249,13 @@
       if (paidOrder) lastPaidUtr = paidOrder.paid_utr;
       document.getElementById("lastUtrBadge").textContent = `Last Paid UTR: ${lastPaidUtr || "—"}`;
 
-      CUPS.forEach(cup => {
-        const active = state.orders.find(o => o.cup === cup.id && o.state === "WAITING");
-        const el = document.getElementById(`status-cup-${cup.id}`);
+      TOKENS.forEach(tok => {
+        const tag = document.getElementById(`tag-cup-${tok.id}`);
+        if (tag) tag.textContent = `${v.token_label} ${tok.id} • ${tok.name}`;
+        const active = state.orders.find(o => o.cup === tok.id && o.state === "WAITING");
+        const el = document.getElementById(`status-cup-${tok.id}`);
         if (active) {
-          el.innerHTML = `<b style="color:#f8fafc">${active.ref} • ₹${(active.amount_paise / 100).toFixed(0)}</b> (${active.seconds_left}s)`;
+          el.innerHTML = `<b style="color:#f8fafc">${active.ref} • ${fmtRs(active.amount_paise)}</b> (${active.seconds_left}s)`;
         } else {
           el.textContent = "No active order";
         }
@@ -172,7 +264,7 @@
 
     function getWaitingOrder() {
       const o = state.orders.find(x => x.state === "WAITING");
-      if (!o) addLog("Serve at least one cup on counter.html first!", "warn");
+      if (!o) addLog("Serve at least one token on counter.html first!", "warn");
       return o;
     }
 
@@ -186,9 +278,16 @@
       return { status: res.status, data };
     }
 
-    async function setDemoWindow(seconds) {
-      const r = await postJson("/demo", { window_seconds: seconds });
-      addLog(`Demo window set to ${r.data.window_seconds}s`, "ok");
+    async function switchVertical(id) {
+      const r = await postJson("/vertical", { vertical: id });
+      addLog(`Switched vertical → ${r.data.name} (${r.data.token_label}s)`, "ok");
+    }
+
+    async function prepJudgeDemo() {
+      await postJson("/reset", {});
+      await postJson("/demo", { window_seconds: 60 });
+      lastPaidUtr = null;
+      addLog("Judge Demo Ready: Data reset + 60s expiry window active!", "ok");
     }
 
     async function attackShortPay() {
@@ -197,12 +296,12 @@
       const utr = randUtr();
       const shortPaise = Math.max(100, Math.floor(o.amount_paise / 2));
       const r = await postJson("/feed", { utr, order_ref: o.ref, amount_paise: shortPaise });
-      addLog(`Short Pay ₹${shortPaise / 100} on ${o.ref} (UTR ${utr}) → ${r.data.status}`, "warn");
+      addLog(`Short Pay ${fmtRs(shortPaise)} on ${o.ref} (UTR ${utr}) → ${r.data.status}`, "warn");
     }
 
     async function attackReplay() {
       if (!lastPaidUtr) {
-        addLog("Pay one cup first so there is a used UTR to replay.", "warn");
+        addLog("Pay one token first so there is a used UTR to replay.", "warn");
         return;
       }
       const o = getWaitingOrder();
@@ -223,7 +322,7 @@
       if (!o) return;
       const fakeUtr = randUtr("FAKE");
       const r = await postJson("/check", { order_id: o.id, utr: fakeUtr });
-      addLog(`Fake screenshot check on ${o.ref} (${fakeUtr}) → ${r.data.result} (Flagged=${r.data.order?.flagged})`, "err");
+      addLog(`Fake screenshot check on ${o.ref} (${fakeUtr}) → ${r.data.result} (Shield Blocked=${r.data.shield?.scams_blocked})`, "err");
     }
 
     async function attackStallQr() {
@@ -231,7 +330,7 @@
       const amount = o ? o.amount_paise : 1000;
       const utr = randUtr();
       const r = await postJson("/feed", { utr, order_ref: null, amount_paise: amount });
-      addLog(`Stall QR ₹${amount / 100} arrived (NO order_ref). Type UTR "${utr}" on counter to match! → ${r.data.status}`, "ok");
+      addLog(`Stall QR ${fmtRs(amount)} arrived (no ref). Type UTR "${utr}" on counter! → ${r.data.status}`, "ok");
     }
 
     async function attackTamperedHmac() {
@@ -241,7 +340,7 @@
         { utr: randUtr("BAD"), order_ref: o ? o.ref : "G1001", amount_paise: 1000 },
         { "X-Feed-Signature": "deadbeef_tampered_signature" }
       );
-      addLog(`Tampered Webhook sent → HTTP ${r.status} (${r.data.detail || "rejected"})`, r.status === 403 ? "ok" : "err");
+      addLog(`Tampered Webhook → HTTP ${r.status} (${r.data.detail || "blocked"})`, r.status === 403 ? "ok" : "err");
     }
 
     async function toggleFeed() {
@@ -252,7 +351,7 @@
     async function resetDemo() {
       await postJson("/reset", {});
       lastPaidUtr = null;
-      addLog("All orders, credits, and audit records cleared.", "ok");
+      addLog("All orders, credits, and shield telemetry cleared.", "ok");
     }
 
     async function poll() {
@@ -262,13 +361,25 @@
       } catch {}
     }
 
+    function closeSse() {
+      if (activeEventSource) {
+        activeEventSource.close();
+        activeEventSource = null;
+      }
+    }
+
     renderQrCards();
+    loadNetworkInfo();
     poll();
-    setInterval(poll, 1500);
-    try {
-      const es = new EventSource("/events");
-      es.onmessage = (e) => applyState(JSON.parse(e.data));
-    } catch {}
+    setInterval(poll, isEmbedded ? 1000 : 1500);
+    if (!isEmbedded && typeof EventSource !== "undefined") {
+      try {
+        activeEventSource = new EventSource("/events");
+        activeEventSource.onmessage = (e) => applyState(JSON.parse(e.data));
+      } catch {}
+    }
+    window.addEventListener("beforeunload", closeSse);
+    window.addEventListener("pagehide", closeSse);
   </script>
 </body>
 </html>
