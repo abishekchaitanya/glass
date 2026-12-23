@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glass — Cheat Arena & Cup QRs</title>
+  <script src="./qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120; --card: #131c31; --border: #24324d;
+      --text: #f8fafc; --muted: #94a3b8;
+      --green: #22c55e; --red: #ef4444; --amber: #f59e0b; --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    h1 { margin: 0; font-size: 1.35rem; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: var(--card); border: 1px solid var(--border); }
+    .pill.up { border-color: var(--green); color: var(--green); }
+    .pill.down { border-color: var(--amber); color: var(--amber); }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 20px; }
+    button { cursor: pointer; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: #1e293b; color: var(--text); font-weight: 600; font-size: 0.9rem; transition: 0.15s; text-align: left; }
+    button:hover { filter: brightness(1.15); }
+    button small { display: block; font-weight: 400; color: var(--muted); margin-top: 3px; font-size: 0.75rem; }
+    .btn-danger { border-color: #7f1d1d; background: #450a0a; }
+    .btn-warn { border-color: #78350f; background: #451a03; }
+    .btn-good { border-color: #14532d; background: #052e16; }
+    .btn-blue { border-color: #1e3a8a; background: #172554; }
+    .qr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .qr-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
+    .cup-tag { display: inline-block; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; }
+    .qr-box { background: #ffffff; padding: 10px; border-radius: 10px; display: inline-flex; justify-content: center; align-items: center; min-width: 156px; min-height: 156px; margin: 6px 0; }
+    .qr-status { font-size: 0.85rem; color: var(--muted); margin: 6px 0; min-height: 20px; }
+    .qr-link { color: #60a5fa; font-size: 0.8rem; text-decoration: none; display: inline-block; margin-top: 4px; }
+    .log-box { background: #020617; border: 1px solid var(--border); border-radius: 12px; padding: 12px; max-height: 220px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 0.82rem; }
+    .log-row { padding: 4px 0; border-bottom: 1px solid #0f172a; }
+    .ok { color: var(--green); } .err { color: var(--red); } .warn { color: var(--amber); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Glass — Cheat Arena & Fixed Cup QRs</h1>
+      <div style="color: var(--muted); font-size: 0.85rem;">Scan any cup QR on a phone, or fire 1-click attacks against Selvam's counter</div>
+    </div>
+    <div class="badges">
+      <span id="feedBadge" class="pill up">Feed: UP</span>
+      <span id="winBadge" class="pill">Window: 300s</span>
+      <span id="lastUtrBadge" class="pill">Last Paid UTR: —</span>
+      <a href="/counter.html" class="pill" style="color:#fff;text-decoration:none;">Open Counter ↗</a>
+    </div>
+  </header>
+
+  <section class="controls">
+    <button class="btn-blue" onclick="setDemoWindow(60)">
+      ⏱ Set 60s Demo Window
+      <small>Applies to all new orders (for 2-min pitch)</small>
+    </button>
+    <button class="btn-warn" onclick="attackShortPay()">
+      💸 Short Pay ₹5 on Active Cup
+      <small>Rule 7: Sends ₹5 against active order ref</small>
+    </button>
+    <button class="btn-danger" onclick="attackReplay()">
+      🔁 Replay Last Used UTR
+      <small>Rule 4: Reuses paid UTR on feed + /check</small>
+    </button>
+    <button class="btn-danger" onclick="attackFakeClaim()">
+      🖼️ Claim Fake Screenshot UTR
+      <small>Req 4: Checks nonexistent UTR → flags immediately</small>
+    </button>
+    <button class="btn-good" onclick="attackStallQr()">
+      🏪 Pay Stall QR (No Order Ref)
+      <small>Rule 3: Credit arrives unmatched until typed</small>
+    </button>
+    <button class="btn-danger" onclick="attackTamperedHmac()">
+      🛡️ Spoof Tampered Webhook
+      <small>Security: Bad X-Feed-Signature → 403 rejected</small>
+    </button>
+    <button id="feedToggleBtn" class="btn-warn" onclick="toggleFeed()">
+      📡 Toggle Bank Feed Down
+      <small>Rule 11: Grey outage mode, pauses expiry</small>
+    </button>
+    <button onclick="resetDemo()">
+      🧹 Reset All Data
+      <small>Clears orders, credits, and audit trail</small>
+    </button>
+  </section>
+
+  <section class="qr-grid" id="qrGrid"></section>
+
+  <div class="log-box" id="logBox">
+    <div class="log-row">Arena ready. Waiting for live state...</div>
+  </div>
+
+  <script>
+    const CUPS = [
+      { id: 1, name: "Red", color: "#ef4444", bg: "#450a0a" },
+      { id: 2, name: "Blue", color: "#3b82f6", bg: "#172554" },
+      { id: 3, name: "Green", color: "#22c55e", bg: "#052e16" },
+      { id: 4, name: "Yellow", color: "#eab308", bg: "#422006" },
+      { id: 5, name: "Purple", color: "#a855f7", bg: "#3b0764" },
+      { id: 6, name: "Orange", color: "#f97316", bg: "#431407" },
+    ];
+
+    let state = { feed_up: true, window_seconds: 300, orders: [], unmatched: [] };
+    let lastPaidUtr = null;
+
+    function randUtr(prefix = "SIM") {
+      return prefix + Math.floor(100000 + Math.random() * 900000);
+    }
+
+    function addLog(msg, cls = "") {
+      const box = document.getElementById("logBox");
+      const time = new Date().toLocaleTimeString();
+      const div = document.createElement("div");
+      div.className = `log-row ${cls}`;
+      div.textContent = `[${time}] ${msg}`;
+      box.prepend(div);
+    }
+
+    function renderQrCards() {
+      const grid = document.getElementById("qrGrid");
+      grid.innerHTML = "";
+      CUPS.forEach(cup => {
+        const url = `${location.origin}/payer.html?cup=${cup.id}`;
+        const card = document.createElement("div");
+        card.className = "qr-card";
+        card.innerHTML = `
+          <span class="cup-tag" style="background:${cup.bg};color:${cup.color};border:1px solid ${cup.color}">
+            Cup ${cup.id} • ${cup.name}
+          </span>
+          <div class="qr-box" id="qr-cup-${cup.id}"></div>
+          <div class="qr-status" id="status-cup-${cup.id}">Idle</div>
+          <a class="qr-link" href="${url}" target="_blank">Open Payer Page ↗</a>
+        `;
+        grid.appendChild(card);
+
+        const target = document.getElementById(`qr-cup-${cup.id}`);
+        if (typeof QRCode !== "undefined") {
+          new QRCode(target, { text: url, width: 136, height: 136, correctLevel: QRCode.CorrectLevel.M });
+        } else {
+          target.innerHTML = `<div style="color:#0f172a;font-size:12px;padding:8px;">Save <b>qrcode.min.js</b><br>in glass/ folder<br>for offline QR</div>`;
+        }
+      });
+    }
+
+    function applyState(next) {
+      state = next;
+      const feedBadge = document.getElementById("feedBadge");
+      feedBadge.textContent = state.feed_up ? "Feed: UP" : "Feed: DOWN (Paused)";
+      feedBadge.className = `pill ${state.feed_up ? "up" : "down"}`;
+      document.getElementById("winBadge").textContent = `Window: ${state.window_seconds}s`;
+      document.getElementById("feedToggleBtn").innerHTML = state.feed_up
+        ? `📡 Toggle Bank Feed Down<small>Rule 11: Grey outage mode, pauses expiry</small>`
+        : `✅ Bring Bank Feed Back UP<small>Rule 11: Recovers & matches queued credits</small>`;
+
+      const paidOrder = state.orders.find(o => o.paid_utr);
+      if (paidOrder) lastPaidUtr = paidOrder.paid_utr;
+      document.getElementById("lastUtrBadge").textContent = `Last Paid UTR: ${lastPaidUtr || "—"}`;
+
+      CUPS.forEach(cup => {
+        const active = state.orders.find(o => o.cup === cup.id && o.state === "WAITING");
+        const el = document.getElementById(`status-cup-${cup.id}`);
+        if (active) {
+          el.innerHTML = `<b style="color:#f8fafc">${active.ref} • ₹${(active.amount_paise / 100).toFixed(0)}</b> (${active.seconds_left}s)`;
+        } else {
+          el.textContent = "No active order";
+        }
+      });
+    }
+
+    function getWaitingOrder() {
+      const o = state.orders.find(x => x.state === "WAITING");
+      if (!o) addLog("Serve at least one cup on counter.html first!", "warn");
+      return o;
+    }
+
+    async function postJson(path, body, extraHeaders = {}) {
+      const res = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...extraHeaders },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      return { status: res.status, data };
+    }
+
+    async function setDemoWindow(seconds) {
+      const r = await postJson("/demo", { window_seconds: seconds });
+      addLog(`Demo window set to ${r.data.window_seconds}s`, "ok");
+    }
+
+    async function attackShortPay() {
+      const o = getWaitingOrder();
+      if (!o) return;
+      const utr = randUtr();
+      const shortPaise = Math.max(100, Math.floor(o.amount_paise / 2));
+      const r = await postJson("/feed", { utr, order_ref: o.ref, amount_paise: shortPaise });
+      addLog(`Short Pay ₹${shortPaise / 100} on ${o.ref} (UTR ${utr}) → ${r.data.status}`, "warn");
+    }
+
+    async function attackReplay() {
+      if (!lastPaidUtr) {
+        addLog("Pay one cup first so there is a used UTR to replay.", "warn");
+        return;
+      }
+      const o = getWaitingOrder();
+      const rFeed = await postJson("/feed", {
+        utr: lastPaidUtr,
+        order_ref: o ? o.ref : "G9999",
+        amount_paise: o ? o.amount_paise : 1000,
+      });
+      addLog(`Replay /feed with ${lastPaidUtr} → ${rFeed.data.status}`, "err");
+      if (o) {
+        const rCheck = await postJson("/check", { order_id: o.id, utr: lastPaidUtr });
+        addLog(`Replay /check on ${o.ref} with ${lastPaidUtr} → ${rCheck.data.result}`, "err");
+      }
+    }
+
+    async function attackFakeClaim() {
+      const o = getWaitingOrder();
+      if (!o) return;
+      const fakeUtr = randUtr("FAKE");
+      const r = await postJson("/check", { order_id: o.id, utr: fakeUtr });
+      addLog(`Fake screenshot check on ${o.ref} (${fakeUtr}) → ${r.data.result} (Flagged=${r.data.order?.flagged})`, "err");
+    }
+
+    async function attackStallQr() {
+      const o = state.orders.find(x => x.state === "WAITING");
+      const amount = o ? o.amount_paise : 1000;
+      const utr = randUtr();
+      const r = await postJson("/feed", { utr, order_ref: null, amount_paise: amount });
+      addLog(`Stall QR ₹${amount / 100} arrived (NO order_ref). Type UTR "${utr}" on counter to match! → ${r.data.status}`, "ok");
+    }
+
+    async function attackTamperedHmac() {
+      const o = state.orders.find(x => x.state === "WAITING");
+      const r = await postJson(
+        "/feed",
+        { utr: randUtr("BAD"), order_ref: o ? o.ref : "G1001", amount_paise: 1000 },
+        { "X-Feed-Signature": "deadbeef_tampered_signature" }
+      );
+      addLog(`Tampered Webhook sent → HTTP ${r.status} (${r.data.detail || "rejected"})`, r.status === 403 ? "ok" : "err");
+    }
+
+    async function toggleFeed() {
+      const r = await postJson("/feed-status", { up: !state.feed_up });
+      addLog(`Bank feed switched to ${r.data.feed_up ? "UP" : "DOWN"}`, "warn");
+    }
+
+    async function resetDemo() {
+      await postJson("/reset", {});
+      lastPaidUtr = null;
+      addLog("All orders, credits, and audit records cleared.", "ok");
+    }
+
+    async function poll() {
+      try {
+        const res = await fetch("/state");
+        if (res.ok) applyState(await res.json());
+      } catch {}
+    }
+
+    renderQrCards();
+    poll();
+    setInterval(poll, 1500);
+    try {
+      const es = new EventSource("/events");
+      es.onmessage = (e) => applyState(JSON.parse(e.data));
+    } catch {}
+  </script>
+</body>
+</html>
