@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Glass Shield — UPI Fraud Defense Counter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #edf2fa;
+      --surface: #ffffff;
+      --surface-tint: #f4f7fd;
+
+      --navy-950: #071226;
+      --navy-900: #0c1d3d;
+      --navy-800: #132b57;
+      --navy-700: #1d3f7a;
+      --navy-600: #2956a3;
+      --royal-blue: #2563eb;
+      --ice-blue: #dbe8ff;
+      --gold: #d4a348;
+      --gold-soft: #f2d99b;
+
+      --text-main: #0c1b36;
+      --text-muted: #526585;
+      --border: #cfdcf0;
+      --border-strong: #9eb7de;
+
+      --green: #147444;
+      --green-bg: #e7f7ef;
+      --green-border: #7fd0a5;
+      --red: #b41e36;
+      --red-bg: #fdecef;
+      --red-border: #eb8c9c;
+      --amber: #9a550f;
+      --amber-bg: #fef3e1;
+
+      --font-display: "Outfit", "Segoe UI", system-ui, sans-serif;
+      --font-body: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", monospace;
+      --radius: 18px;
+      --shadow: 0 10px 28px rgba(12, 29, 61, 0.09);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 8% 5%, rgba(37, 99, 235, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 92% 10%, rgba(19, 43, 87, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 50% 96%, rgba(212, 163, 72, 0.1) 0%, transparent 45%),
+        radial-gradient(rgba(19, 43, 87, 0.07) 1px, transparent 1px);
+      background-size: auto, auto, auto, 22px 22px;
+      padding-bottom: 96px;
+      transition: background 0.3s ease;
+    }
+
+    /* --- Calm Grey Outage Mode ("Can't Verify") --- */
+    body.feed-offline { background-color: #d6dae0; background-image: none; }
+    body.feed-offline .topbar { background: linear-gradient(135deg, #4b5563, #374151); border-bottom-color: #9ca3af; }
+    body.feed-offline .order-card.state-WAITING,
+    body.feed-offline .order-card.state-NOT_RECEIVED { background: #e5e7eb; border-color: #9ca3af; box-shadow: none; }
+    body.feed-offline .glass-liquid { background: linear-gradient(180deg, #9ca3af, #6b7280) !important; }
+    body.feed-offline .steam-group { opacity: 0; }
+
+    /* --- Deep Navy FinTech Header --- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 52%, var(--navy-800) 100%);
+      color: #f8fbff;
+      padding: 13px 16px;
+      border-bottom: 3px solid var(--gold);
+      box-shadow: 0 8px 24px rgba(7, 18, 38, 0.32);
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+
+    .brand-emblem {
+      width: 44px; height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #2b5cb8, #102652);
+      border: 2px solid var(--gold-soft);
+      display: grid; place-items: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.38rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.08;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      display: block;
+      font-size: 0.72rem;
+      color: #b7cef4;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .top-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+    .trust-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+    }
+
+    .trust-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .trust-ok { background: rgba(20, 184, 118, 0.16); color: #86efac; border-color: rgba(134, 239, 172, 0.42); }
+    .trust-tampered { background: #9f1239; color: #ffe4e6; border-color: #fda4af; animation: pulseAlert 0.9s infinite; }
+    .trust-offline { background: rgba(229, 231, 235, 0.22); color: #f3f4f6; border-color: #d1d5db; }
+
+    .mock-pill {
+      background: var(--gold-soft);
+      color: var(--navy-950);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .sound-btn {
+      border: 1px solid rgba(183, 206, 244, 0.38);
+      background: rgba(255, 255, 255, 0.08);
+      color: #eef5ff;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: var(--font-body);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+
+    .sound-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .sound-btn.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: #93c5fd;
+      color: #ffffff;
+    }
+
+    @keyframes pulseAlert { 0%, 100% { opacity: 1; } 50% { opacity: 0.52; } }
+
+    .outage-banner {
+      display: none;
+      background: #4b5563;
+      color: #ffffff;
+      padding: 12px 16px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border-bottom: 2px solid #9ca3af;
+    }
+    body.feed-offline .outage-banner { display: block; }
+
+    .container { max-width: 1020px; margin: 0 auto; padding: 16px 14px 14px; }
+
+    /* --- Live Fraud Shield Telemetry Strip --- */
+    .shield-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 13px;
+    }
+
+    @media (min-width: 680px) {
+      .shield-strip { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .shield-tile {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      padding: 11px 13px;
+      box-shadow: 0 6px 18px rgba(12, 29, 61, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .shield-tile::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0; width: 4px;
+      background: var(--tile-accent, var(--navy-700));
+    }
+
+    .shield-kicker {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .shield-value {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.12;
+      margin-top: 2px;
+      color: var(--navy-900);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shield-note {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* --- Live Threat Radar Ticker --- */
+    .radar-bar {
+      background: linear-gradient(90deg, var(--navy-950), var(--navy-800));
+      color: #f8fbff;
+      border: 1px solid rgba(212, 163, 72, 0.55);
+      border-radius: 13px;
+      padding: 9px 13px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.76rem;
+      box-shadow: 0 6px 16px rgba(7, 18, 38, 0.14);
+    }
+
+    .radar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+    .radar-tag {
+      background: var(--gold-soft);
+      color: var(--navy-950);
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      letter-spacing: 0.05em;
+    }
+
+    .radar-msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #dbe8ff; }
+
+    /* --- Navy POS Order Pad --- */
+    .order-pad {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 17px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .order-pad::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--navy-900), var(--royal-blue), var(--gold));
+    }
+
+    .vertical-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .vertical-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .v-pill {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-tint);
+      color: var(--navy-800);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+
+    .v-pill.active {
+      background: var(--navy-900);
+      border-color: var(--gold);
+      color: #ffffff;
+    }
+
+    .pad-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .pad-header h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--navy-900);
+      line-height: 1.1;
+    }
+
+    .pad-subtitle { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+
+    .amount-box {
+      background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 7px 16px;
+      text-align: right;
+      min-width: 112px;
+      box-shadow: 0 4px 14px rgba(12, 29, 61, 0.18);
+    }
+
+    .amount-box small {
+      display: block;
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-soft);
+      font-weight: 700;
+    }
+
+    .running-total {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1.08;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 13px;
+    }
+
+    @media (min-width: 560px) { .price-row { grid-template-columns: repeat(6, 1fr); } }
+
+    .price-btn {
+      padding: 10px 6px;
+      border-radius: 11px;
+      border: 1.5px solid #c3d5f0;
+      background: linear-gradient(180deg, #ffffff 0%, #eef4fc 100%);
+      color: var(--navy-900);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+
+    .price-btn:hover { border-color: var(--royal-blue); background: var(--ice-blue); }
+    .price-btn:active { transform: scale(0.95); }
+    .price-btn.clear-btn { background: #feecef; border-color: #f0b5c0; color: #9c1a30; }
+
+    .cup-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 660px) { .cup-grid { grid-template-columns: repeat(6, 1fr); } }
+
+    .cup-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 10px 6px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+
+    .cup-btn:hover:not(:disabled) { border-color: var(--royal-blue); background: var(--surface-tint); transform: translateY(-2px); }
+
+    .cup-btn.selected {
+      background: linear-gradient(155deg, var(--navy-800) 0%, var(--navy-950) 100%);
+      border-color: var(--gold);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(12, 29, 61, 0.32);
+      transform: translateY(-2px);
+    }
+
+    .cup-btn.selected .cup-num-tag { color: var(--gold-soft); }
+    .cup-btn:disabled { opacity: 0.45; background: #e8eef7; border-style: dashed; cursor: not-allowed; }
+    .cup-num-tag { font-size: 0.66rem; color: var(--text-muted); font-weight: 600; }
+
+    .busy-tag {
+      position: absolute; top: 5px; right: 5px;
+      background: var(--navy-950); color: var(--gold-soft);
+      font-size: 0.54rem; padding: 2px 5px; border-radius: 5px; font-weight: 800;
+    }
+
+    .serve-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(212, 163, 72, 0.55);
+      background: linear-gradient(135deg, var(--navy-700) 0%, var(--navy-900) 58%, var(--navy-950) 100%);
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(12, 29, 61, 0.28);
+      transition: 0.15s;
+    }
+
+    .serve-btn:hover:not(:disabled) { filter: brightness(1.12); }
+    .serve-btn:disabled { background: #b8c7dc; border-color: transparent; color: #5b6d87; box-shadow: none; cursor: not-allowed; }
+
+    /* --- Deep Navy Multi-Tab Bar --- */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #dae5f5;
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 15px;
+      margin-bottom: 15px;
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--navy-800);
+      padding: 10px 6px;
+      border-radius: 10px;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: 0.16s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--navy-800), var(--navy-950));
+      border-color: var(--gold);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(12, 29, 61, 0.26);
+    }
+
+    .tab-count {
+      background: rgba(19, 43, 87, 0.14);
+      color: var(--navy-900);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    .tab-btn.active .tab-count { background: rgba(255, 255, 255, 0.2); color: #ffffff; }
+    .tab-count.alert { background: #c81e3a !important; color: #ffffff !important; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* --- Order Cards & Animated Glass --- */
+    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 13px; }
+    @media (min-width: 740px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .order-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .order-card.state-WAITING { border-color: #8cb0e6; }
+    .order-card.state-PAID { border-color: var(--green-border); background: linear-gradient(145deg, #f1fbf5, #ffffff); }
+    .order-card.state-NOT_RECEIVED { border-color: var(--red-border); background: linear-gradient(145deg, #fff2f4, #ffffff); }
+    .order-card.state-CLOSED { border-color: #d4dce8; background: #f3f6fa; opacity: 0.78; }
+    .order-card.is-flagged.state-WAITING { border-color: var(--red); box-shadow: 0 0 0 2px rgba(180, 30, 54, 0.16), var(--shadow); }
+
+    .card-main { display: flex; gap: 13px; align-items: center; cursor: pointer; }
+
+    .glass-stage {
+      width: 54px; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: center;
+      position: relative; padding-top: 12px;
+    }
+
+    .steam-group { position: absolute; top: -2px; display: flex; gap: 5px; }
+    .steam { width: 3px; height: 10px; border-radius: 99px; background: rgba(29, 63, 122, 0.38); animation: steamRise 1.9s infinite ease-in-out; }
+    .steam:nth-child(2) { animation-delay: 0.45s; height: 13px; }
+    .steam:nth-child(3) { animation-delay: 0.9s; }
+    @keyframes steamRise { 0% { transform: translateY(4px) scaleY(0.7); opacity: 0; } 50% { opacity: 0.8; } 100% { transform: translateY(-7px) scaleY(1.2); opacity: 0; } }
+    .state-PAID .steam-group, .state-NOT_RECEIVED .steam-group, .state-CLOSED .steam-group { opacity: 0; }
+
+    .glass-vessel {
+      width: 44px; height: 66px;
+      border: 2.5px solid var(--navy-800);
+      border-top: 2.5px solid var(--gold);
+      border-radius: 4px 4px 12px 12px;
+      position: relative; overflow: hidden; background: #f2f6fd;
+    }
+
+    .glass-vessel::after {
+      content: ""; position: absolute; inset: 22px 4px 4px 4px;
+      background: repeating-linear-gradient(90deg, rgba(255,255,255,0.3) 0px, rgba(255,255,255,0.3) 3px, transparent 3px, transparent 8px);
+      pointer-events: none; z-index: 3;
+    }
+
+    .glass-liquid {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 100%;
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 50%, #0f2557 100%);
+      transition: height 0.9s linear, background 0.35s ease;
+    }
+
+    .glass-liquid::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: rgba(255,255,255,0.45); }
+    .state-PAID .glass-liquid { background: linear-gradient(180deg, #52cf8a, #1d8a52 60%, #125d36); }
+    .state-NOT_RECEIVED .glass-liquid { background: linear-gradient(180deg, #f06a80, #be223c 65%, #841428); }
+    .state-CLOSED .glass-liquid { background: linear-gradient(180deg, #9fb0c7, #6d7f99); }
+
+    .card-info { flex: 1; min-width: 0; }
+    .card-top-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
+
+    .cup-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 0.74rem;
+      border: 1px solid rgba(12, 29, 61, 0.12);
+    }
+    .cup-dot { width: 9px; height: 9px; border-radius: 50%; }
+
+    .status-badge { padding: 3px 8px; border-radius: 7px; font-size: 0.67rem; font-weight: 800; letter-spacing: 0.04em; }
+    .status-WAITING { background: var(--ice-blue); color: var(--navy-800); border: 1px solid #a8c4f0; }
+    .status-PAID { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+    .status-NOT_RECEIVED { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+    .status-CLOSED { background: #e5ebf4; color: #526585; border: 1px solid #c6d2e3; }
+    body.feed-offline .status-WAITING { background: #4b5563; color: #ffffff; border-color: #6b7280; }
+
+    .card-mid-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 2px 0; }
+    .order-amount { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; color: var(--navy-900); }
+    .order-ref {
+      font-size: 0.77rem; font-weight: 700; color: var(--navy-700);
+      font-family: var(--font-mono); margin-left: 6px;
+      background: #ebf2fd; border: 1px solid #c3d6f2; padding: 2px 7px; border-radius: 6px;
+    }
+
+    .countdown { font-size: 0.96rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--royal-blue); }
+    .state-PAID .countdown { color: var(--green); }
+    .state-NOT_RECEIVED .countdown { color: var(--red); }
+    .state-CLOSED .countdown { color: #64748b; }
+
+    .flag-ribbon {
+      display: inline-block; margin-top: 4px;
+      background: linear-gradient(90deg, #b41e36, #8b1428); color: #ffffff;
+      padding: 3px 9px; border-radius: 7px; font-size: 0.69rem; font-weight: 700;
+    }
+
+    .reason-preview { font-size: 0.76rem; color: var(--text-muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tap-hint { font-size: 0.68rem; color: #7c90b0; margin-top: 2px; }
+
+    .card-details {
+      display: none; margin-top: 10px; padding: 10px 12px;
+      background: #f2f6fd; border: 1px solid var(--border); border-radius: 12px;
+      font-size: 0.77rem; line-height: 1.55;
+    }
+    .card-details code { background: #dce8fb; padding: 1px 6px; border-radius: 5px; font-family: var(--font-mono); font-weight: 700; color: var(--navy-900); }
+    .order-card.expanded .card-details { display: block; }
+
+    .card-actions {
+      margin-top: 11px; padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+      display: flex; gap: 7px; flex-wrap: wrap;
+    }
+
+    .utr-input {
+      flex: 1; min-width: 140px; padding: 9px 11px;
+      border-radius: 10px; border: 1.5px solid var(--border);
+      background: #ffffff; color: var(--navy-900);
+      font-size: 0.84rem; font-weight: 700; font-family: var(--font-mono);
+      text-transform: uppercase; outline: none;
+    }
+    .utr-input::placeholder { color: #8397b5; text-transform: none; font-family: var(--font-body); font-weight: 500; }
+    .utr-input:focus { border-color: var(--royal-blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16); }
+
+    .btn-sm {
+      padding: 9px 13px; border-radius: 10px; border: 1.5px solid transparent;
+      font-family: var(--font-body); font-weight: 700; font-size: 0.78rem; cursor: pointer;
+    }
+    .btn-check { background: linear-gradient(135deg, var(--navy-700), var(--navy-950)); color: #ffffff; border-color: rgba(212, 163, 72, 0.45); }
+    .btn-check:hover { filter: brightness(1.12); }
+    .btn-close { background: var(--surface-tint); border-color: var(--border-strong); color: var(--navy-800); }
+
+    .check-inline-msg { width: 100%; font-size: 0.77rem; font-weight: 700; margin-top: 4px; padding: 6px 10px; border-radius: 8px; display: none; }
+    .check-inline-msg.show { display: block; }
+
+    .section-title {
+      font-family: var(--font-display); font-size: 1.12rem; font-weight: 800;
+      color: var(--navy-900); margin: 16px 0 9px; display: flex; align-items: center; gap: 7px;
+    }
+    .section-title::before { content: "◆"; color: var(--gold); font-size: 0.78rem; }
+
+    .credit-list { display: flex; flex-direction: column; gap: 9px; }
+    .credit-row {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 15px;
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+
+    .credit-tag { padding: 3px 8px; border-radius: 6px; font-size: 0.67rem; font-weight: 800; }
+    .tag-late { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+    .tag-unmatched { background: var(--ice-blue); color: var(--navy-800); border: 1px solid #a8c4f0; }
+
+    /* --- Shift Audit & Tally --- */
+    .tally-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 13px; }
+    @media (min-width: 640px) { .tally-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .kpi-card {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 15px; padding: 13px; box-shadow: var(--shadow);
+      border-top: 4px solid var(--kpi-accent, var(--navy-700));
+    }
+    .kpi-label { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-family: var(--font-display); font-size: 1.65rem; font-weight: 800; margin-top: 3px; line-height: 1.1; }
+    .kpi-sub { font-size: 0.71rem; color: var(--text-muted); margin-top: 2px; }
+
+    .ratio-bar { height: 10px; border-radius: 999px; background: #dbe5f4; overflow: hidden; display: flex; margin-bottom: 14px; border: 1px solid var(--border); }
+    .ratio-seg { height: 100%; transition: width 0.4s ease; }
+
+    .export-row { display: flex; gap: 9px; flex-wrap: wrap; margin-bottom: 12px; }
+    .btn-export {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: linear-gradient(135deg, var(--navy-700), var(--navy-950));
+      color: #ffffff; text-decoration: none; padding: 10px 16px;
+      border-radius: 12px; font-weight: 700; font-size: 0.83rem;
+      border: 1px solid var(--gold);
+    }
+
+    .audit-table-wrap { background: var(--surface); border: 1.5px solid var(--border); border-radius: 15px; overflow-x: auto; margin-bottom: 15px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.79rem; }
+    th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid #e3ecf8; }
+    th { background: #eef4fc; font-weight: 800; color: var(--navy-800); font-size: 0.7rem; text-transform: uppercase; }
+    td code { background: #e4eefc; padding: 2px 6px; border-radius: 5px; font-family: var(--font-mono); color: var(--navy-900); }
+
+    .empty-state {
+      background: rgba(255, 255, 255, 0.86); border: 1.5px dashed var(--border-strong);
+      border-radius: 16px; padding: 26px 18px; text-align: center; color: var(--text-muted); font-size: 0.88rem;
+    }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--navy-950); border: 1px solid var(--gold-soft); color: #ffffff;
+      padding: 11px 18px; border-radius: 12px; font-weight: 700; font-size: 0.84rem;
+      box-shadow: 0 12px 28px rgba(7, 18, 38, 0.38); opacity: 0; pointer-events: none; transition: 0.2s; z-index: 90; max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.ok { background: var(--green); border-color: #a7e4c1; }
+    .toast.err { background: var(--red); border-color: #f6b0bc; }
+    .toast.warn { background: var(--amber); border-color: #f3c898; }
+
+    .mock-dock {
+      display: none; position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(7, 18, 38, 0.96); color: #eef5ff; padding: 8px 13px; border-radius: 999px;
+      z-index: 60; border: 1.5px solid var(--gold-soft); box-shadow: 0 10px 26px rgba(7, 18, 38, 0.42);
+      align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; font-size: 0.72rem; max-width: 96vw;
+    }
+    .mock-dock.visible { display: flex; }
+    .mock-dock button {
+      background: rgba(59, 130, 246, 0.24); color: #ffffff; border: 1px solid rgba(147, 197, 253, 0.5);
+      border-radius: 999px; padding: 5px 10px; font-family: var(--font-body); font-weight: 700; font-size: 0.71rem; cursor: pointer;
+    }
+    .mock-dock button:hover { background: rgba(59, 130, 246, 0.42); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f2d99b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.5l7 3v5.5c0 4.8-3 8.5-7 10.5-4-2-7-5.7-7-10.5V5.5l7-3z" fill="rgba(255,255,255,0.12)"/>
+            <path d="M9.2 12l2 2 3.8-4" stroke="#ffffff"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Glass Shield • <span id="shopHeading">Selvam Tea Stall</span></h1>
+          <span class="brand-sub" id="shopSub">செல்வம் டீ ஸ்டால் • Zero-Trust UPI Attribution</span>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <span id="mockBadge" class="mock-pill" style="display:none;">PREVIEW MODE</span>
+        <span id="trustBadge" class="trust-pill trust-ok">
+          <span class="trust-dot"></span>
+          <span id="trustText">Feed: Verified (HMAC)</span>
+        </span>
+        <button id="soundToggle" class="sound-btn" onclick="toggleSound()">🔇 Voice &amp; Chime</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="outageBanner" class="outage-banner">
+    ⏸ Bank Feed Offline — Outage-Safe Mode Active (Timers Paused • Zero False Accusations)
+  </div>
+
+  <main class="container">
+    <!-- Live Fraud Shield Telemetry -->
+    <section class="shield-strip">
+      <div class="shield-tile" style="--tile-accent:#147444">
+        <div class="shield-kicker">Verified In Bank</div>
+        <div id="statVerified" class="shield-value" style="color:var(--green)">₹0</div>
+        <div id="statVerifiedSub" class="shield-note">0 settled orders</div>
+      </div>
+      <div class="shield-tile" style="--tile-accent:#b41e36">
+        <div class="shield-kicker">Scams Blocked</div>
+        <div id="statBlocked" class="shield-value" style="color:var(--red)">0</div>
+        <div class="shield-note">Fake / Replay / Short / Spoof</div>
+      </div>
+      <div class="shield-tile" style="--tile-accent:#d4a348">
+        <div class="shield-kicker">Money Protected</div>
+        <div id="statProtected" class="shield-value" style="color:#8f6012">₹0</div>
+        <div class="shield-note">Caught before walk-away</div>
+      </div>
+      <div class="shield-tile" style="--tile-accent:#1d3f7a">
+        <div class="shield-kicker">Active Counter</div>
+        <div id="statActive" class="shield-value" style="color:var(--navy-800)">0 / 6</div>
+        <div class="shield-note">Bound QR tokens live</div>
+      </div>
+    </section>
+
+    <!-- Live Threat Radar Ticker -->
+    <div class="radar-bar">
+      <div class="radar-left">
+        <span class="radar-tag">SHIELD RADAR</span>
+        <span id="radarMsg" class="radar-msg">Monitoring bank feed webhooks &amp; UTR verification attempts...</span>
+      </div>
+      <span id="radarTime" style="font-size:0.7rem;color:var(--gold-soft);flex-shrink:0;font-weight:700;">LIVE</span>
+    </div>
+
+    <!-- Counter POS Pad with Vertical Switcher -->
+    <section class="order-pad">
+      <div class="vertical-bar">
+        <span style="font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--navy-700);">
+          Live Merchant Preset:
+        </span>
+        <div class="vertical-pills">
+          <button class="v-pill active" data-preset="chai" onclick="setPreset('chai')">☕ Chai Stall</button>
+          <button class="v-pill" data-preset="canteen" onclick="setPreset('canteen')">🍛 College Canteen</button>
+          <button class="v-pill" data-preset="bakery" onclick="setPreset('bakery')">🥐 Bakery / Pharmacy</button>
+        </div>
+      </div>
+
+      <div class="pad-header">
+        <div>
+          <h2 id="padTitle">Pour Chai &amp; Bind QR Token</h2>
+          <div class="pad-subtitle">Tap bill amount, bind to a free QR token, and serve without pausing</div>
+        </div>
+        <div class="amount-box">
+          <small>Bill Total</small>
+          <span id="runningTotal" class="running-total">₹10</span>
+        </div>
+      </div>
+
+      <div class="price-row" id="priceRow"></div>
+      <div class="cup-grid" id="cupGrid"></div>
+      <button id="serveBtn" class="serve-btn" onclick="serveCup()">Bind Token &amp; Serve</button>
+    </section>
+
+    <!-- Multi-Tab Navigation -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="live" onclick="switchTab('live')">
+        Live Counter <span id="countLive" class="tab-count">0</span>
+      </button>
+      <button class="tab-btn" data-tab="flagged" onclick="switchTab('flagged')">
+        Flagged &amp; Late <span id="countFlagged" class="tab-count">0</span>
+      </button>
+      <button class="tab-btn" data-tab="audit" onclick="switchTab('audit')">
+        Audit &amp; CSV
+      </button>
+    </nav>
+
+    <!-- Tab 1: Live Counter -->
+    <section id="tab-live" class="tab-panel active">
+      <div id="liveGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- Tab 2: Flagged & Late -->
+    <section id="tab-flagged" class="tab-panel">
+      <div class="section-title">Flagged Claims &amp; Unpaid Alerts</div>
+      <div id="flaggedGrid" class="cards-grid"></div>
+
+      <div class="section-title">Unmatched &amp; Late Bank Credits</div>
+      <div id="unmatchedList" class="credit-list"></div>
+    </section>
+
+    <!-- Tab 3: Day-End Tally & Forensic Audit -->
+    <section id="tab-audit" class="tab-panel">
+      <div class="tally-grid">
+        <div class="kpi-card" style="--kpi-accent:#147444">
+          <div class="kpi-label">Received</div>
+          <div id="kpiReceived" class="kpi-val" style="color:var(--green)">₹0</div>
+          <div class="kpi-sub">Verified via bank feed</div>
+        </div>
+        <div class="kpi-card" style="--kpi-accent:#b41e36">
+          <div class="kpi-label">Not Received</div>
+          <div id="kpiNotReceived" class="kpi-val" style="color:var(--red)">₹0</div>
+          <div class="kpi-sub">Expired unpaid</div>
+        </div>
+        <div class="kpi-card" style="--kpi-accent:#1d3f7a">
+          <div class="kpi-label">Closed / Cash</div>
+          <div id="kpiClosed" class="kpi-val" style="color:var(--navy-800)">₹0</div>
+          <div class="kpi-sub">Settled cash or cancel</div>
+        </div>
+        <div class="kpi-card" style="--kpi-accent:#d4a348">
+          <div class="kpi-label">Unmatched / Late</div>
+          <div id="kpiUnmatched" class="kpi-val" style="color:#8f6012">₹0</div>
+          <div id="kpiLateSub" class="kpi-sub">Late: ₹0</div>
+        </div>
+      </div>
+
+      <div class="ratio-bar">
+        <div id="segPaid" class="ratio-seg" style="background:#147444;width:0%"></div>
+        <div id="segUnpaid" class="ratio-seg" style="background:#b41e36;width:0%"></div>
+        <div id="segClosed" class="ratio-seg" style="background:#64748b;width:0%"></div>
+      </div>
+
+      <div class="export-row">
+        <a id="csvDownloadBtn" class="btn-export" href="/export.csv" onclick="handleCsvClick(event)">
+          ⬇ Export Day-End Reconciliation CSV
+        </a>
+        <button class="btn-sm btn-close" onclick="fetchAudit()">↻ Refresh Forensic Log</button>
+      </div>
+
+      <div class="section-title">UTR &amp; Screenshot Verification Log</div>
+      <div class="audit-table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Order</th><th>UTR Checked</th><th>Verdict</th></tr></thead>
+          <tbody id="auditChecksBody"><tr><td colspan="4" style="color:var(--text-muted)">No checks yet.</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="section-title">Bank Feed &amp; Webhook Security Trail</div>
+      <div class="audit-table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Event</th><th>Detail</th></tr></thead>
+          <tbody id="auditEventsBody"><tr><td colspan="3" style="color:var(--text-muted)">No events yet.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="mockDock" class="mock-dock">
+    <strong>Preview:</strong>
+    <button onclick="mockSimulatePay(false)">✓ Real Pay</button>
+    <button onclick="mockSimulatePay(true)">⚠ Short Pay</button>
+    <button onclick="mockFakeAttack()">🛡 Fake UTR</button>
+    <button onclick="mockSimulateStallQr()">🏪 Stall QR</button>
+    <button onclick="mockToggleFeed()">📡 Feed Down</button>
+  </div>
+
+  <script>
+    const PRESETS = {
+      chai:    { shop: "Selvam Tea Stall", sub: "செல்வம் டீ ஸ்டால் • Zero-Trust UPI Attribution", title: "Pour Chai & Bind QR Token", unit: "Cup", prices: [500, 1000, 1500, 2000, 5000] },
+      canteen: { shop: "Campus Canteen",   sub: "High-Rush Counter • Zero-Trust UPI Attribution", title: "Issue Meal Token & Bind QR", unit: "Tray", prices: [2000, 4000, 6000, 8000, 12000] },
+      bakery:  { shop: "Royal Bakery & Rx", sub: "Quick Checkout • Zero-Trust UPI Attribution",   title: "Bind Counter Token & Pack", unit: "Slot", prices: [2500, 5000, 10000, 20000, 50000] },
+    };
+
+    const CUPS = [
+      { id: 1, name: "Red",    color: "#dc2626", pillBg: "#fee2e2", pillInk: "#991b1b" },
+      { id: 2, name: "Blue",   color: "#2563eb", pillBg: "#dbeafe", pillInk: "#1e40af" },
+      { id: 3, name: "Green",  color: "#16a34a", pillBg: "#dcfce7", pillInk: "#166534" },
+      { id: 4, name: "Yellow", color: "#ca8a04", pillBg: "#fef9c3", pillInk: "#854d0e" },
+      { id: 5, name: "Purple", color: "#7c3aed", pillBg: "#ede9fe", pillInk: "#5b21b6" },
+      { id: 6, name: "Orange", color: "#ea580c", pillBg: "#ffedd5", pillInk: "#9a3412" },
+    ];
+    const CUP_BY_ID = Object.fromEntries(CUPS.map(c => [c.id, c]));
+
+    let currentPresetKey = "chai";
+    let appState = {
+      feed_up: true, window_seconds: 300, server_time: Math.floor(Date.now() / 1000),
+      hmac_status: "ok", orders: [], unmatched: [],
+      today: { received_paise: 0, not_received_paise: 0, closed_paise: 0, unmatched_paise: 0, late_paise: 0 },
+    };
+    let auditData = { checks: [], events: [] };
+    let selectedAmountPaise = 1000;
+    let selectedCup = 1;
+    let activeTab = "live";
+    let soundEnabled = false;
+    let audioCtx = null;
+
+    let isMockMode = false;
+    let networkOffline = false;
+    let hasSeededAnnouncements = false;
+    const announcedStates = new Map();
+    const expandedCards = new Set();
+    const draftUtrs = new Map();
+    const inlineCheckFeedback = new Map();
+    let toastTimer = null;
+
+    function formatRupees(paise) {
+      const val = Number(paise || 0);
+      return val % 100 === 0 ? `₹${val / 100}` : `₹${(val / 100).toFixed(2)}`;
+    }
+    function formatClock(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+    function formatTime(unixSec) {
+      return unixSec ? new Date(unixSec * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—";
+    }
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+    function isOrderFlagged(o) {
+      if (typeof o.flagged === "boolean") return o.flagged;
+      return o.state === "NOT_RECEIVED" || (o.state === "WAITING" && Boolean(o.claimed_utr));
+    }
+    function statusLabel(state) {
+      return state === "PAID" ? "RECEIVED" : state === "NOT_RECEIVED" ? "NOT RECEIVED" : state;
+    }
+    function showToast(msg, kind = "") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `toast show ${kind}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function setPreset(key) {
+      currentPresetKey = key;
+      const p = PRESETS[key];
+      document.querySelectorAll(".v-pill").forEach(b => b.classList.toggle("active", b.dataset.preset === key));
+      document.getElementById("shopHeading").textContent = p.shop;
+      document.getElementById("shopSub").textContent = p.sub;
+      document.getElementById("padTitle").textContent = p.title;
+      selectedAmountPaise = p.prices[1];
+      renderOrderPad();
+    }
+
+    function tumblerSvg(color, selected) {
+      const rim = selected ? "#f2d99b" : color;
+      return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M5.5 5h13l-1.3 13a2 2 0 0 1-2 1.8H8.8a2 2 0 0 1-2-1.8L5.5 5z" fill="${color}" fill-opacity="${selected ? "0.42" : "0.18"}" stroke="${rim}" stroke-width="1.8"/>
+        <path d="M6.7 12h10.6l-.6 6a1 1 0 0 1-1 .8H8.3a1 1 0 0 1-1-.8l-.6-6z" fill="${color}"/>
+      </svg>`;
+    }
+
+    // --- Sound & Web Speech ---
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    }
+    function playTone(freq, offset, dur, type = "sine", peak = 0.14) {
+      if (!soundEnabled) return;
+      ensureAudioContext();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + offset;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(peak, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + dur + 0.02);
+    }
+    const playPaidChime = () => { playTone(659.25, 0, 0.13); playTone(880, 0.11, 0.24, "sine", 0.16); };
+    const playWarningBeep = () => { playTone(340, 0, 0.14, "sawtooth", 0.1); playTone(270, 0.19, 0.22, "sawtooth", 0.11); };
+    const playSoftClick = () => playTone(540, 0, 0.055, "triangle", 0.08);
+    function speakText(text) {
+      if (!soundEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-IN"; u.rate = 1.03;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById("soundToggle");
+      if (soundEnabled) {
+        ensureAudioContext();
+        btn.classList.add("active"); btn.textContent = "🔊 Voice ON";
+        playPaidChime(); speakText("Glass Shield audio active");
+      } else {
+        btn.classList.remove("active"); btn.textContent = "🔇 Voice & Chime";
+      }
+    }
+
+    function handleStateTransitions(nextState) {
+      const feedHealthy = nextState.feed_up && !networkOffline;
+      if (!hasSeededAnnouncements) {
+        nextState.orders.forEach(o => announcedStates.set(o.id, o.state));
+        hasSeededAnnouncements = true;
+        return;
+      }
+      const unit = PRESETS[currentPresetKey].unit.toLowerCase();
+      nextState.orders.forEach(o => {
+        const prev = announcedStates.get(o.id);
+        if (prev !== o.state) {
+          announcedStates.set(o.id, o.state);
+          const cup = CUP_BY_ID[o.cup] || { name: `Token ${o.cup}` };
+          const rs = o.amount_paise % 100 === 0 ? o.amount_paise / 100 : (o.amount_paise / 100).toFixed(2);
+          if (o.state === "PAID") { playPaidChime(); speakText(`${cup.name} ${unit}, ${rs} rupees, received`); }
+          else if (o.state === "NOT_RECEIVED" && feedHealthy) { playWarningBeep(); speakText(`Check ${cup.name} ${unit}, payment not received`); }
+        }
+      });
+    }
+
+    // --- Order Pad ---
+    function addPrice(p) { selectedAmountPaise += p; renderOrderPad(); }
+    function clearPrice() { selectedAmountPaise = 0; renderOrderPad(); }
+    function selectCup(id) { selectedCup = id; renderOrderPad(); }
+
+    function renderOrderPad() {
+      const preset = PRESETS[currentPresetKey];
+      document.getElementById("runningTotal").textContent = formatRupees(selectedAmountPaise);
+      document.getElementById("priceRow").innerHTML =
+        preset.prices.map(p => `<button class="price-btn" onclick="addPrice(${p})">+${formatRupees(p)}</button>`).join("") +
+        `<button class="price-btn clear-btn" onclick="clearPrice()">Clear</button>`;
+
+      const waitingCups = new Set(appState.orders.filter(o => o.state === "WAITING").map(o => o.cup));
+      if (selectedCup && waitingCups.has(selectedCup)) {
+        const free = CUPS.find(c => !waitingCups.has(c.id));
+        selectedCup = free ? free.id : null;
+      }
+
+      document.getElementById("cupGrid").innerHTML = CUPS.map(c => {
+        const busy = waitingCups.has(c.id);
+        const sel = selectedCup === c.id && !busy;
+        return `
+          <button class="cup-btn ${sel ? "selected" : ""}" ${busy ? "disabled" : ""} onclick="selectCup(${c.id})">
+            ${tumblerSvg(c.color, sel)}
+            <span>${c.name}</span>
+            <span class="cup-num-tag">${preset.unit} #${c.id}</span>
+            ${busy ? '<span class="busy-tag">LIVE</span>' : ""}
+          </button>`;
+      }).join("");
+
+      const serveBtn = document.getElementById("serveBtn");
+      if (!selectedCup || selectedAmountPaise <= 0) {
+        serveBtn.disabled = true;
+        serveBtn.textContent = !selectedCup ? "All 6 QR Tokens Active" : "Tap Price Above to Bind Token";
+      } else {
+        const cup = CUP_BY_ID[selectedCup];
+        serveBtn.disabled = false;
+        serveBtn.textContent = `Bind ${preset.unit} #${cup.id} (${cup.name}) • ${formatRupees(selectedAmountPaise)}`;
+      }
+    }
+
+    async function serveCup() {
+      if (!selectedCup || selectedAmountPaise <= 0) return;
+      const payload = { cup: selectedCup, amount_paise: selectedAmountPaise };
+      if (isMockMode) { mockCreateOrder(payload); selectedAmountPaise = 0; renderOrderPad(); return; }
+      try {
+        const res = await fetch("/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (!res.ok) { showToast(data.detail || "Could not create order", "err"); return; }
+        playSoftClick();
+        showToast(`Bound ${data.ref} to Token #${data.cup} (${formatRupees(data.amount_paise)})`, "ok");
+        selectedAmountPaise = 0;
+        await pollState();
+      } catch { showToast("Server unreachable — check hotspot", "err"); }
+    }
+
+    async function checkUtr(orderId, containerKey) {
+      const input = document.getElementById(`utr-input-${containerKey}-${orderId}`);
+      const utr = (input ? input.value : (draftUtrs.get(orderId) || "")).trim().toUpperCase();
+      if (!utr) { showToast("Enter the UTR shown on the customer's screen", "warn"); return; }
+
+      let data;
+      if (isMockMode) {
+        data = mockCheckUtr(orderId, utr);
+      } else {
+        try {
+          const res = await fetch("/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order_id: orderId, utr }) });
+          data = await res.json();
+          if (!res.ok) { showToast(data.detail || "Check failed", "err"); return; }
+        } catch { showToast("Network error during verification", "err"); return; }
+      }
+
+      const result = data.result;
+      const messages = {
+        PAID:         { text: `✓ VERIFIED — Matched ${utr} in bank feed`, kind: "ok" },
+        ALREADY_USED: { text: `🛡 BLOCKED (REPLAY) — ${utr} was already spent!`, kind: "err" },
+        NOT_FOUND:    { text: `🛡 BLOCKED (FAKE) — ${utr} not in bank feed (Flagged)`, kind: "err" },
+        WRONG_AMOUNT: { text: `⚠ SHORT/MISMATCH — Amount does not match bill`, kind: "warn" },
+        OTHER_ORDER:  { text: `🛡 BLOCKED — ${utr} belongs to another token`, kind: "err" },
+        TOO_OLD:      { text: `🛡 BLOCKED — Credit outside valid 5-min window`, kind: "err" },
+      };
+      const meta = messages[result] || { text: result, kind: "warn" };
+      inlineCheckFeedback.set(orderId, meta);
+      showToast(meta.text, meta.kind);
+
+      if (result === "PAID") draftUtrs.delete(orderId);
+      else if (appState.feed_up && !networkOffline) {
+        playWarningBeep();
+        if (result === "NOT_FOUND") speakText("Alert. Reference not found in bank feed");
+        else if (result === "ALREADY_USED") speakText("Alert. Reference already used");
+      }
+
+      if (!isMockMode) { await pollState(); await fetchAudit(); }
+    }
+
+    async function closeOrder(orderId) {
+      if (isMockMode) { mockCloseOrder(orderId); return; }
+      try {
+        const res = await fetch("/close", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order_id: orderId }) });
+        if (!res.ok) { const e = await res.json().catch(() => ({})); showToast(e.detail || "Unable to close", "err"); return; }
+        playSoftClick(); showToast("Order closed (Cash / Cancel)", "");
+        await pollState();
+      } catch { showToast("Network error closing order", "err"); }
+    }
+
+    function useUnmatchedUtr(utr) {
+      if (navigator.clipboard) navigator.clipboard.writeText(utr).catch(() => {});
+      const target = appState.orders.find(o => o.state === "WAITING") || appState.orders.find(o => o.state === "NOT_RECEIVED");
+      if (target) {
+        draftUtrs.set(target.id, utr);
+        ["live", "flagged"].forEach(k => { const el = document.getElementById(`utr-input-${k}-${target.id}`); if (el) el.value = utr; });
+        showToast(`Loaded ${utr} into ${target.ref} — tap Verify UTR`, "ok");
+      } else showToast(`Copied UTR ${utr}`, "ok");
+    }
+
+    function toggleExpand(id) {
+      expandedCards.has(id) ? expandedCards.delete(id) : expandedCards.add(id);
+      renderOrdersSection("liveGrid", getLiveOrders(), "live");
+      renderOrdersSection("flaggedGrid", getFlaggedOrders(), "flagged");
+    }
+    function onDraftInput(id, val) { draftUtrs.set(id, val.toUpperCase()); }
+
+    // --- DOM-Preserving Card Renderer ---
+    const getLiveOrders = () => {
+      const rank = { WAITING: 0, NOT_RECEIVED: 1, PAID: 2, CLOSED: 3 };
+      return [...appState.orders].sort((a, b) => (rank[a.state] - rank[b.state]) || (b.id - a.id));
+    };
+    const getFlaggedOrders = () => appState.orders.filter(isOrderFlagged).sort((a, b) => b.id - a.id);
+
+    function buildCardSkeleton(order, key) {
+      const card = document.createElement("article");
+      card.dataset.orderId = String(order.id);
+      card.innerHTML = `
+        <div class="card-main" onclick="toggleExpand(${order.id})">
+          <div class="glass-stage">
+            <div class="steam-group"><span class="steam"></span><span class="steam"></span><span class="steam"></span></div>
+            <div class="glass-vessel"><div class="glass-liquid"></div></div>
+          </div>
+          <div class="card-info">
+            <div class="card-top-row"><span class="cup-pill"></span><span class="status-badge"></span></div>
+            <div class="card-mid-row"><div><span class="order-amount"></span><span class="order-ref"></span></div><span class="countdown"></span></div>
+            <div class="flag-ribbon-slot"></div>
+            <div class="reason-preview"></div>
+            <div class="tap-hint">Tap for forensic verification trail</div>
+          </div>
+        </div>
+        <div class="card-details"></div>
+        <div class="card-actions">
+          <input id="utr-input-${key}-${order.id}" class="utr-input" type="text" placeholder="Type UTR e.g. SIM482910"
+            oninput="onDraftInput(${order.id}, this.value)" onkeydown="if(event.key==='Enter') checkUtr(${order.id}, '${key}')" />
+          <button class="btn-sm btn-check" onclick="checkUtr(${order.id}, '${key}')">Verify UTR</button>
+          <button class="btn-sm btn-close" onclick="closeOrder(${order.id})">Close</button>
+          <div class="check-inline-msg"></div>
+        </div>`;
+      return card;
+    }
+
+    function patchCard(card, order, key) {
+      const cup = CUP_BY_ID[order.cup] || { id: order.cup, name: `Token ${order.cup}`, color: "#1d3f7a", pillBg: "#dbe8ff", pillInk: "#0c1d3d" };
+      const unit = PRESETS[currentPresetKey].unit;
+      const flagged = isOrderFlagged(order);
+      card.className = `order-card state-${order.state} ${flagged ? "is-flagged" : ""} ${expandedCards.has(order.id) ? "expanded" : ""}`;
+
+      const winSec = Math.max(1, appState.window_seconds || 300);
+      const pct = order.state === "PAID" ? 100 : order.state === "WAITING" ? Math.max(7, Math.min(100, (order.seconds_left / winSec) * 100)) : order.state === "NOT_RECEIVED" ? 15 : 0;
+      card.querySelector(".glass-liquid").style.height = `${pct}%`;
+
+      const cupPill = card.querySelector(".cup-pill");
+      cupPill.style.background = cup.pillBg; cupPill.style.color = cup.pillInk;
+      cupPill.innerHTML = `<span class="cup-dot" style="background:${cup.color}"></span>${unit} #${cup.id} • ${cup.name}`;
+
+      const badge = card.querySelector(".status-badge");
+      badge.className = `status-badge status-${order.state}`;
+      badge.textContent = (!appState.feed_up && order.state === "WAITING") ? "PAUSED" : statusLabel(order.state);
+
+      card.querySelector(".order-amount").textContent = formatRupees(order.amount_paise);
+      card.querySelector(".order-ref").textContent = order.ref;
+
+      const cd = card.querySelector(".countdown");
+      cd.textContent = order.state === "WAITING" ? (appState.feed_up ? formatClock(order.seconds_left) : `${formatClock(order.seconds_left)} ⏸`)
+        : order.state === "PAID" ? "✓ Verified" : order.state === "NOT_RECEIVED" ? "Expired" : "Closed";
+
+      const flagSlot = card.querySelector(".flag-ribbon-slot");
+      if (order.claimed_utr && order.state !== "PAID") {
+        flagSlot.innerHTML = `<span class="flag-ribbon">🛡 CLAIMED — NOT IN BANK FEED (${escapeHtml(order.claimed_utr)})</span>`;
+      } else if (order.state === "NOT_RECEIVED") {
+        flagSlot.innerHTML = `<span class="flag-ribbon">⚠ UNPAID — WINDOW EXPIRED</span>`;
+      } else flagSlot.innerHTML = "";
+
+      const reasonText = order.reason || (order.state === "WAITING" ? "Awaiting live bank webhook..." : "—");
+      card.querySelector(".reason-preview").textContent = reasonText;
+      card.querySelector(".card-details").innerHTML = `
+        <div><strong>Verdict:</strong> ${escapeHtml(reasonText)}</div>
+        <div><strong>Bank UTR:</strong> <code>${escapeHtml(order.paid_utr || "None")}</code> &nbsp; <strong>Claimed UTR:</strong> <code>${escapeHtml(order.claimed_utr || "None")}</code></div>
+        <div><strong>Issued:</strong> ${formatTime(order.created_at)} &nbsp;|&nbsp; <strong>Expires:</strong> ${formatTime(order.expires_at)}</div>`;
+
+      const actions = card.querySelector(".card-actions");
+      const canCheck = order.state === "WAITING" || order.state === "NOT_RECEIVED";
+      actions.style.display = canCheck ? "flex" : "none";
+      if (canCheck) {
+        const input = card.querySelector(".utr-input");
+        if (document.activeElement !== input) {
+          const saved = draftUtrs.get(order.id);
+          if (saved !== undefined && input.value !== saved) input.value = saved;
+        }
+        card.querySelector(".btn-close").style.display = order.state === "WAITING" ? "inline-block" : "none";
+        const fb = inlineCheckFeedback.get(order.id);
+        const msgEl = card.querySelector(".check-inline-msg");
+        if (fb) {
+          msgEl.className = "check-inline-msg show";
+          msgEl.style.background = fb.kind === "ok" ? "var(--green-bg)" : fb.kind === "warn" ? "var(--amber-bg)" : "var(--red-bg)";
+          msgEl.style.color = fb.kind === "ok" ? "var(--green)" : fb.kind === "warn" ? "var(--amber)" : "var(--red)";
+          msgEl.textContent = fb.text;
+        } else msgEl.className = "check-inline-msg";
+      }
+    }
+
+    function renderOrdersSection(containerId, orders, key) {
+      const el = document.getElementById(containerId);
+      if (orders.length === 0) {
+        el.innerHTML = `<div class="empty-state">${key === "live" ? "Counter is clear. Tap a price and QR token above to issue the next order." : "Zero flagged alerts right now. Counter is protected."}</div>`;
+        return;
+      }
+      const empty = el.querySelector(".empty-state");
+      if (empty) empty.remove();
+      const existing = new Map();
+      Array.from(el.children).forEach(c => { if (c.dataset.orderId) existing.set(Number(c.dataset.orderId), c); });
+      const keep = new Set(orders.map(o => o.id));
+      existing.forEach((node, id) => { if (!keep.has(id)) node.remove(); });
+      orders.forEach((o, i) => {
+        let card = existing.get(o.id) || buildCardSkeleton(o, key);
+        patchCard(card, o, key);
+        if (el.children[i] !== card) el.insertBefore(card, el.children[i] || null);
+      });
+    }
+
+    function renderUnmatched() {
+      const list = document.getElementById("unmatchedList");
+      const items = appState.unmatched || [];
+      if (!items.length) { list.innerHTML = `<div class="empty-state">No unmatched or late bank credits yet.</div>`; return; }
+      list.innerHTML = items.map(c => `
+        <div class="credit-row">
+          <div>
+            <span class="credit-tag ${c.late ? "tag-late" : "tag-unmatched"}">${c.late ? "LATE" : "UNMATCHED"}</span>
+            <strong style="margin-left:7px;font-family:var(--font-display);font-size:1.2rem;color:var(--navy-900)">${formatRupees(c.amount_paise)}</strong>
+            <span style="margin-left:8px;font-family:var(--font-mono);font-weight:700;color:var(--navy-700)">${escapeHtml(c.utr)}</span>
+            <div style="font-size:0.73rem;color:var(--text-muted);margin-top:2px">
+              Ref: ${escapeHtml(c.order_ref || "Stall QR (No Ref)")} • ${formatTime(c.received_at)}
+            </div>
+          </div>
+          <button class="btn-sm btn-check" onclick="useUnmatchedUtr('${escapeHtml(c.utr)}')">Use UTR</button>
+        </div>`).join("");
+    }
+
+    function renderShieldTelemetry() {
+      const t = appState.today || {};
+      const checks = auditData.checks || [];
+      const events = auditData.events || [];
+      const paidCount = appState.orders.filter(o => o.state === "PAID").length;
+      const activeCount = appState.orders.filter(o => o.state === "WAITING").length;
+
+      const rejectedChecks = checks.filter(c => c.result !== "PAID");
+      const tamperedEvents = events.filter(e => e.event_type === "WEBHOOK_TAMPERED" || e.event_type === "WEBHOOK_REJECTED");
+      const shortPayEvents = events.filter(e => e.event_type === "FEED_RECEIVED" && String(e.detail).includes("WRONG_AMOUNT"));
+      const blockedCount = rejectedChecks.length + tamperedEvents.length + shortPayEvents.length;
+
+      const flaggedValue = appState.orders
+        .filter(o => isOrderFlagged(o) || (o.reason && o.reason.includes("received,")))
+        .reduce((sum, o) => sum + o.amount_paise, 0);
+
+      document.getElementById("statVerified").textContent = formatRupees(t.received_paise);
+      document.getElementById("statVerifiedSub").textContent = `${paidCount} verified order${paidCount === 1 ? "" : "s"}`;
+      document.getElementById("statBlocked").textContent = String(blockedCount);
+      document.getElementById("statProtected").textContent = formatRupees(flaggedValue);
+      document.getElementById("statActive").textContent = `${activeCount} / 6`;
+
+      const latestEvent = events[0];
+      if (latestEvent) {
+        document.getElementById("radarMsg").textContent = `${latestEvent.event_type}: ${latestEvent.detail}`;
+        document.getElementById("radarTime").textContent = formatTime(latestEvent.at);
+      }
+    }
+
+    function renderTallyAndAudit() {
+      const t = appState.today || {};
+      const rec = t.received_paise || 0, notRec = t.not_received_paise || 0, closed = t.closed_paise || 0;
+      const total = Math.max(1, rec + notRec + closed);
+
+      document.getElementById("kpiReceived").textContent = formatRupees(rec);
+      document.getElementById("kpiNotReceived").textContent = formatRupees(notRec);
+      document.getElementById("kpiClosed").textContent = formatRupees(closed);
+      document.getElementById("kpiUnmatched").textContent = formatRupees(t.unmatched_paise);
+      document.getElementById("kpiLateSub").textContent = `Late: ${formatRupees(t.late_paise)}`;
+      document.getElementById("segPaid").style.width = `${(rec / total) * 100}%`;
+      document.getElementById("segUnpaid").style.width = `${(notRec / total) * 100}%`;
+      document.getElementById("segClosed").style.width = `${(closed / total) * 100}%`;
+
+      const checks = auditData.checks || [];
+      document.getElementById("auditChecksBody").innerHTML = checks.length
+        ? checks.map(c => `<tr><td>${formatTime(c.at)}</td><td>#${c.order_id}</td><td><code>${escapeHtml(c.utr)}</code></td><td style="font-weight:800;color:${c.result === "PAID" ? "var(--green)" : "var(--red)"}">${escapeHtml(c.result)}</td></tr>`).join("")
+        : `<tr><td colspan="4" style="color:var(--text-muted)">No checks yet.</td></tr>`;
+
+      const events = auditData.events || [];
+      document.getElementById("auditEventsBody").innerHTML = events.length
+        ? events.map(e => `<tr><td>${formatTime(e.at)}</td><td style="font-weight:800;color:var(--navy-800)">${escapeHtml(e.event_type)}</td><td>${escapeHtml(e.detail)}</td></tr>`).join("")
+        : `<tr><td colspan="3" style="color:var(--text-muted)">No events yet.</td></tr>`;
+    }
+
+    function renderHeaderAndBadges() {
+      const offline = networkOffline || !appState.feed_up;
+      document.body.classList.toggle("feed-offline", offline);
+
+      const trust = document.getElementById("trustBadge");
+      const text = document.getElementById("trustText");
+      if (offline) { trust.className = "trust-pill trust-offline"; text.textContent = "Feed Offline — Outage Safe"; }
+      else if (appState.hmac_status === "tampered" || appState.hmac_status === "missing") { trust.className = "trust-pill trust-tampered"; text.textContent = "Tampered Webhook Blocked"; }
+      else { trust.className = "trust-pill trust-ok"; text.textContent = "Feed: Verified (HMAC)"; }
+
+      const liveCount = appState.orders.filter(o => o.state === "WAITING").length;
+      const flaggedCount = getFlaggedOrders().length + (appState.unmatched || []).length;
+      document.getElementById("countLive").textContent = liveCount;
+      const fb = document.getElementById("countFlagged");
+      fb.textContent = flaggedCount;
+      fb.className = `tab-count ${flaggedCount > 0 && !offline ? "alert" : ""}`;
+    }
+
+    function renderAll() {
+      renderHeaderAndBadges();
+      renderShieldTelemetry();
+      renderOrderPad();
+      renderOrdersSection("liveGrid", getLiveOrders(), "live");
+      renderOrdersSection("flaggedGrid", getFlaggedOrders(), "flagged");
+      renderUnmatched();
+      renderTallyAndAudit();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tab}`));
+      if (tab === "audit") fetchAudit();
+    }
+
+    function applyState(next) {
+      networkOffline = false;
+      handleStateTransitions(next);
+      appState = next;
+      renderAll();
+    }
+
+    async function fetchAudit() {
+      if (isMockMode) { renderShieldTelemetry(); renderTallyAndAudit(); return; }
+      try {
+        const res = await fetch("/audit");
+        if (res.ok) { auditData = await res.json(); renderShieldTelemetry(); renderTallyAndAudit(); }
+      } catch {}
+    }
+
+    async function pollState() {
+      if (isMockMode) return;
+      try {
+        const res = await fetch("/state");
+        if (!res.ok) throw new Error();
+        applyState(await res.json());
+      } catch {
+        if (!hasSeededAnnouncements) activateMockMode();
+        else { networkOffline = true; renderHeaderAndBadges(); }
+      }
+    }
+
+    function connectSse() {
+      if (isMockMode || typeof EventSource === "undefined") return;
+      try {
+        const es = new EventSource("/events");
+        es.onmessage = e => { try { applyState(JSON.parse(e.data)); fetchAudit(); } catch {} };
+      } catch {}
+    }
+
+    function handleCsvClick(e) {
+      if (!isMockMode) return;
+      e.preventDefault();
+      const rows = [["Type", "Ref/UTR", "Cup", "Amount (INR)", "State", "Paid UTR", "Reason"]];
+      appState.orders.forEach(o => rows.push(["ORDER", o.ref, o.cup, (o.amount_paise / 100).toFixed(2), o.state, o.paid_utr || "", o.reason || ""]));
+      const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "glass-shield-tally.csv"; a.click();
+    }
+
+    // --- Interactive Local Mock Mode ---
+    let mockNextId = 3, mockRefNum = 1003, mockCredits = [];
+    function activateMockMode() {
+      isMockMode = true;
+      document.getElementById("mockBadge").style.display = "inline-block";
+      document.getElementById("mockDock").classList.add("visible");
+      const now = Math.floor(Date.now() / 1000);
+      appState = {
+        feed_up: true, window_seconds: 120, server_time: now, hmac_status: "verified",
+        orders: [
+          { id: 1, ref: "G1001", cup: 1, amount_paise: 1000, state: "WAITING", seconds_left: 94, reason: null, claimed_utr: null, paid_utr: null, created_at: now - 26, expires_at: now + 94, flagged: false },
+          { id: 2, ref: "G1002", cup: 3, amount_paise: 1500, state: "PAID", seconds_left: 0, reason: "Auto-matched via SIM482910", claimed_utr: null, paid_utr: "SIM482910", created_at: now - 55, expires_at: now + 65, flagged: false },
+        ],
+        unmatched: [],
+        today: { received_paise: 1500, not_received_paise: 0, closed_paise: 0, unmatched_paise: 0, late_paise: 0 },
+      };
+      mockCredits = [{ utr: "SIM482910", order_ref: "G1002", amount_paise: 1500, received_at: now - 40, order_id: 2 }];
+      auditData = { checks: [], events: [{ id: 1, event_type: "SHIELD_ARMED", detail: "Zero-trust UPI verification active (Preview Mode)", at: now }] };
+      hasSeededAnnouncements = false;
+      applyState(appState);
+
+      setInterval(() => {
+        if (!appState.feed_up) return;
+        const t = Math.floor(Date.now() / 1000);
+        appState.orders.forEach(o => {
+          if (o.state === "WAITING") {
+            o.seconds_left = Math.max(0, o.expires_at - t);
+            if (t > o.expires_at) { o.state = "NOT_RECEIVED"; o.flagged = true; o.reason = o.reason || "No matching payment in window"; }
+          }
+        });
+        mockRecompute(); applyState(appState);
+      }, 1000);
+    }
+
+    function mockRecompute() {
+      appState.unmatched = mockCredits.filter(c => !c.order_id).map(c => ({ utr: c.utr, order_ref: c.order_ref, amount_paise: c.amount_paise, received_at: c.received_at, late: false }));
+      appState.today = {
+        received_paise: appState.orders.filter(o => o.state === "PAID").reduce((s, o) => s + o.amount_paise, 0),
+        not_received_paise: appState.orders.filter(o => o.state === "NOT_RECEIVED").reduce((s, o) => s + o.amount_paise, 0),
+        closed_paise: appState.orders.filter(o => o.state === "CLOSED").reduce((s, o) => s + o.amount_paise, 0),
+        unmatched_paise: appState.unmatched.reduce((s, c) => s + c.amount_paise, 0), late_paise: 0,
+      };
+    }
+
+    function mockCreateOrder({ cup, amount_paise }) {
+      const now = Math.floor(Date.now() / 1000);
+      const o = { id: mockNextId++, ref: `G${mockRefNum++}`, cup, amount_paise, state: "WAITING", seconds_left: appState.window_seconds, reason: null, claimed_utr: null, paid_utr: null, created_at: now, expires_at: now + appState.window_seconds, flagged: false };
+      appState.orders.unshift(o);
+      auditData.events.unshift({ id: Date.now(), event_type: "ORDER_CREATED", detail: `${o.ref} bound to Token #${cup} (${formatRupees(amount_paise)})`, at: now });
+      playSoftClick(); showToast(`Bound ${o.ref} to Token #${cup}`, "ok"); mockRecompute(); applyState(appState);
+    }
+
+    function mockCheckUtr(orderId, utr) {
+      const now = Math.floor(Date.now() / 1000);
+      const o = appState.orders.find(x => x.id === orderId);
+      const c = mockCredits.find(x => x.utr === utr);
+      let result = "NOT_FOUND";
+      if (!c) { o.claimed_utr = utr; o.reason = `Claimed ${utr}, not in feed`; o.flagged = true; }
+      else if (c.order_id) result = "ALREADY_USED";
+      else if (c.amount_paise !== o.amount_paise) { o.reason = `${formatRupees(c.amount_paise)} received, ${formatRupees(o.amount_paise)} due`; result = "WRONG_AMOUNT"; }
+      else { o.state = "PAID"; o.paid_utr = utr; o.flagged = false; o.reason = `Verified ${utr}`; c.order_id = o.id; result = "PAID"; }
+      auditData.checks.unshift({ id: Date.now(), order_id: orderId, utr, result, at: now });
+      auditData.events.unshift({ id: Date.now() + 1, event_type: "CHECK", detail: `${o.ref} checked ${utr} -> ${result}`, at: now });
+      mockRecompute(); applyState(appState); return { result, order: o };
+    }
+
+    function mockCloseOrder(id) {
+      const o = appState.orders.find(x => x.id === id);
+      if (o && o.state === "WAITING") { o.state = "CLOSED"; o.flagged = false; o.reason = "Closed (cash/cancel)"; playSoftClick(); mockRecompute(); applyState(appState); }
+    }
+
+    function mockSimulatePay(shortPay) {
+      const o = appState.orders.find(x => x.state === "WAITING");
+      if (!o) { showToast("Bind a token first!", "warn"); return; }
+      const now = Math.floor(Date.now() / 1000), utr = "SIM" + Math.floor(100000 + Math.random() * 900000);
+      const amt = shortPay ? Math.max(100, Math.floor(o.amount_paise / 2)) : o.amount_paise;
+      const c = { utr, order_ref: o.ref, amount_paise: amt, received_at: now, order_id: null };
+      mockCredits.push(c);
+      if (amt === o.amount_paise && appState.feed_up) { o.state = "PAID"; o.paid_utr = utr; o.flagged = false; o.reason = `Auto-matched via ${utr}`; c.order_id = o.id; }
+      else if (amt !== o.amount_paise) {
+        o.reason = `${formatRupees(amt)} received, ${formatRupees(o.amount_paise)} due`;
+        auditData.events.unshift({ id: Date.now(), event_type: "FEED_RECEIVED", detail: `${utr} (${amt}p) -> WRONG_AMOUNT`, at: now });
+      }
+      mockRecompute(); applyState(appState);
+    }
+
+    function mockFakeAttack() {
+      const o = appState.orders.find(x => x.state === "WAITING");
+      if (!o) { showToast("Bind a token first!", "warn"); return; }
+      const fake = "FAKE" + Math.floor(100000 + Math.random() * 900000);
+      const res = mockCheckUtr(o.id, fake);
+      showToast(`🛡 Caught Fake Screenshot UTR ${fake} (${res.result})`, "err");
+      playWarningBeep();
+    }
+
+    function mockSimulateStallQr() {
+      const now = Math.floor(Date.now() / 1000), utr = "SIM" + Math.floor(100000 + Math.random() * 900000);
+      mockCredits.push({ utr, order_ref: null, amount_paise: 1000, received_at: now, order_id: null });
+      mockRecompute(); applyState(appState); showToast(`Stall QR credit ${utr} arrived — check Flagged & Late`, "ok");
+    }
+
+    function mockToggleFeed() { appState.feed_up = !appState.feed_up; applyState(appState); }
+
+    renderOrderPad();
+    pollState().then(() => {
+      if (!isMockMode) {
+        fetchAudit();
+        connectSse();
+        setInterval(pollState, 1000);
+        setInterval(fetchAudit, 3000);
+      }
+    });
+  </script>
+</body>
+</html>

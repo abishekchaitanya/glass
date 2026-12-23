@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UPI Pay — Glass Shield</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #e9f0fa;
+      --surface: #ffffff;
+      --navy-950: #071226;
+      --navy-900: #0c1d3d;
+      --navy-800: #132b57;
+      --navy-700: #1d3f7a;
+      --royal-blue: #2563eb;
+      --gold: #d4a348;
+      --gold-soft: #f2d99b;
+      --text: #0c1b36;
+      --muted: #526585;
+      --border: #cfdcf0;
+      --upi-green: #147444;
+      --font-display: "Outfit", system-ui, sans-serif;
+      --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.16), transparent 45%),
+        radial-gradient(circle at 88% 90%, rgba(12, 29, 61, 0.2), transparent 45%),
+        var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .phone-shell {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 20px 48px rgba(7, 18, 38, 0.2);
+    }
+
+    .upi-top {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-800) 100%);
+      color: #ffffff;
+      padding: 18px 20px;
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .upi-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .upi-brand {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mock-chip {
+      display: none;
+      background: var(--gold-soft);
+      color: var(--navy-950);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.64rem;
+      font-weight: 800;
+    }
+
+    .merchant-row { display: flex; align-items: center; gap: 12px; }
+
+    .merchant-avatar {
+      width: 46px; height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #2563eb, #102652);
+      border: 2px solid var(--gold-soft);
+      display: grid; place-items: center;
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .merchant-name { font-size: 1.05rem; font-weight: 700; line-height: 1.2; }
+    .merchant-vpa { font-size: 0.73rem; color: #b7cef4; font-family: var(--font-mono); margin-top: 2px; }
+
+    .body-pad { padding: 20px; }
+
+    .token-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f2f6fd;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 13px;
+      margin-bottom: 18px;
+    }
+
+    .cup-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-weight: 700; font-size: 0.84rem;
+    }
+
+    .cup-dot { width: 11px; height: 11px; border-radius: 50%; }
+
+    .ref-timer { text-align: right; font-size: 0.76rem; }
+    .ref-code { font-family: var(--font-mono); font-weight: 700; color: var(--navy-800); }
+    .timer-pill { font-weight: 700; color: var(--royal-blue); font-variant-numeric: tabular-nums; }
+
+    .amount-block { text-align: center; margin: 14px 0 18px; }
+    .amount-label { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+    .amount-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 2.5px solid var(--royal-blue);
+      padding: 4px 10px;
+      margin-top: 6px;
+    }
+
+    .rupee-sign { font-family: var(--font-display); font-size: 2.2rem; font-weight: 800; color: var(--navy-900); margin-right: 4px; }
+
+    .amount-input {
+      width: 120px;
+      border: none;
+      outline: none;
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--navy-900);
+      text-align: center;
+      background: transparent;
+    }
+
+    .amount-hint { font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+
+    .quick-edit-row { display: flex; justify-content: center; gap: 7px; margin-top: 8px; }
+    .mini-chip {
+      border: 1px solid var(--border);
+      background: #f4f7fd;
+      color: var(--navy-800);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .replay-note {
+      background: #f2f6fd;
+      border: 1px dashed #9cb7df;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .pay-btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(212, 163, 72, 0.5);
+      background: linear-gradient(135deg, var(--navy-700), var(--navy-950));
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(12, 29, 61, 0.28);
+      margin-bottom: 10px;
+    }
+    .pay-btn:hover { filter: brightness(1.1); }
+    .pay-btn:disabled { background: #9ca3af; border-color: transparent; box-shadow: none; cursor: not-allowed; }
+
+    .fake-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 13px;
+      border: 1.5px dashed #e18495;
+      background: #fff4f6;
+      color: #a61e34;
+      font-family: var(--font-body);
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fake-btn:hover { background: #fde6ea; }
+
+    .upi-footer {
+      text-align: center;
+      font-size: 0.69rem;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+
+    .idle-view { text-align: center; padding: 34px 20px; }
+    .idle-icon { font-size: 2.4rem; margin-bottom: 8px; }
+    .idle-view h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.45rem; color: var(--navy-900); }
+    .idle-view p { margin: 0 0 18px; font-size: 0.85rem; color: var(--muted); }
+    .refresh-btn {
+      padding: 11px 22px; border-radius: 12px; border: 1.5px solid var(--gold);
+      background: var(--navy-900); color: #ffffff; font-family: var(--font-body);
+      font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    }
+
+    .receipt-view { display: none; }
+
+    .receipt-hero {
+      background: linear-gradient(155deg, #169347 0%, #106c33 100%);
+      color: #ffffff;
+      text-align: center;
+      padding: 28px 20px 24px;
+    }
+
+    .check-circle {
+      width: 68px; height: 68px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      border: 3px solid #ffffff;
+      display: grid; place-items: center;
+      margin: 0 auto 12px;
+      animation: popIn 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+
+    @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .receipt-title { font-size: 1.12rem; font-weight: 700; margin: 0; }
+    .receipt-amount { font-family: var(--font-display); font-size: 2.75rem; font-weight: 800; line-height: 1.1; margin: 6px 0 4px; }
+    .receipt-to { font-size: 0.82rem; opacity: 0.92; }
+
+    .receipt-card { padding: 18px 20px; }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #e4ecf7;
+      font-size: 0.82rem;
+    }
+    .meta-row:last-of-type { border-bottom: none; }
+    .meta-k { color: var(--muted); }
+    .meta-v { font-weight: 700; color: var(--text); text-align: right; }
+
+    .utr-box {
+      background: #f1faf5;
+      border: 1.5px solid #9adbb7;
+      border-radius: 13px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+
+    .utr-code { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: #115e2f; letter-spacing: 0.04em; }
+
+    .copy-btn {
+      border: 1px solid #147444;
+      background: #ffffff;
+      color: #147444;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .done-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #f4f7fd;
+      color: var(--navy-800);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .discreet-dot {
+      text-align: center;
+      font-size: 0.64rem;
+      color: #9baac2;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-shell">
+    <div id="checkoutView">
+      <div class="upi-top">
+        <div class="upi-top-row">
+          <span class="upi-brand">BHIM UPI • Instant Pay</span>
+          <span id="mockChip" class="mock-chip">MOCK PREVIEW</span>
+        </div>
+        <div class="merchant-row">
+          <div class="merchant-avatar">S</div>
+          <div>
+            <div class="merchant-name">Selvam Tea Stall</div>
+            <div class="merchant-vpa">selvam.chai@okglass • Verified</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="activeOrderBody" class="body-pad" style="display:none;">
+        <div class="token-strip">
+          <span class="cup-badge">
+            <span id="cupDot" class="cup-dot"></span>
+            <span id="cupTitle">Cup 1 • Red</span>
+          </span>
+          <div class="ref-timer">
+            <div id="refCode" class="ref-code">Ref: G1001</div>
+            <div id="timerPill" class="timer-pill">Expires in 04:59</div>
+          </div>
+        </div>
+
+        <div class="amount-block">
+          <div class="amount-label">Amount Payable</div>
+          <div class="amount-input-wrap">
+            <span class="rupee-sign">₹</span>
+            <input id="amountInput" class="amount-input" type="number" min="1" step="1" value="10" />
+          </div>
+          <div class="amount-hint">Pre-filled from counter • Edit to test Short-Pay attack</div>
+          <div class="quick-edit-row">
+            <button class="mini-chip" onclick="setExactAmount()">Exact Bill</button>
+            <button class="mini-chip" onclick="setShortAmount()">Test Short-Pay (₹5)</button>
+          </div>
+        </div>
+
+        <div class="replay-note">
+          <strong>Cup-Bound QR Protection:</strong> This payment is bound strictly to order <strong id="boundRefNote">G1001</strong>. Reused or unverified UTRs are automatically rejected by Glass Shield.
+        </div>
+
+        <button id="payBtn" class="pay-btn" onclick="submitRealPayment()">Pay Now via UPI</button>
+        <button class="fake-btn" onclick="triggerFakeScreenshot()">Simulate Fake Screenshot App (Sends ₹0)</button>
+
+        <div class="upi-footer">Secured by NPCI UPI • Simulated Bank Feed Demo</div>
+      </div>
+
+      <div id="idleBody" class="idle-view">
+        <div class="idle-icon">☕</div>
+        <h2 id="idleTitle">Cup 1 Is Free</h2>
+        <p>No active order is waiting on this QR token right now. Ask the counter to serve Cup <span id="idleCupNum">1</span>, then tap Refresh.</p>
+        <button class="refresh-btn" onclick="loadCupOrder()">↻ Check Again</button>
+      </div>
+    </div>
+
+    <div id="receiptView" class="receipt-view">
+      <div class="receipt-hero">
+        <div class="check-circle">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+        <p class="receipt-title">Payment Successful</p>
+        <div id="rcptAmount" class="receipt-amount">₹10</div>
+        <div class="receipt-to">Paid to Selvam Tea Stall</div>
+      </div>
+
+      <div class="receipt-card">
+        <div class="utr-box">
+          <div>
+            <div style="font-size:0.66rem;color:#2c6e49;font-weight:700;text-transform:uppercase;">UPI Transaction ID (UTR)</div>
+            <div id="rcptUtr" class="utr-code">SIM482910</div>
+          </div>
+          <button id="copyBtn" class="copy-btn" onclick="copyUtr()">Copy</button>
+        </div>
+
+        <div class="meta-row"><span class="meta-k">Order Reference</span><span id="rcptRef" class="meta-v">G1001</span></div>
+        <div class="meta-row"><span class="meta-k">Token</span><span id="rcptCup" class="meta-v">Cup 1 (Red)</span></div>
+        <div class="meta-row"><span class="meta-k">Paid At</span><span id="rcptTime" class="meta-v">—</span></div>
+        <div class="meta-row"><span class="meta-k">Bank Status</span><span class="meta-v" style="color:#147444;">Completed ✓</span></div>
+
+        <button class="done-btn" style="margin-top:16px;" onclick="resetToCheckout()">Done / Check Cup Again</button>
+        <div id="discreetWatermark" class="discreet-dot">UPI Ref Verified</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CUPS = {
+      1: { name: "Red", color: "#dc2626" },
+      2: { name: "Blue", color: "#2563eb" },
+      3: { name: "Green", color: "#16a34a" },
+      4: { name: "Yellow", color: "#ca8a04" },
+      5: { name: "Purple", color: "#7c3aed" },
+      6: { name: "Orange", color: "#ea580c" },
+    };
+
+    const params = new URLSearchParams(location.search);
+    const cupNum = Math.min(6, Math.max(1, parseInt(params.get("cup") || "1", 10) || 1));
+    const cupMeta = CUPS[cupNum];
+
+    let activeOrder = null;
+    let isMockMode = false;
+    let countdownTimer = null;
+    let secondsLeft = 0;
+    let currentReceiptUtr = "";
+
+    function randUtr() {
+      return "SIM" + Math.floor(100000 + Math.random() * 900000);
+    }
+
+    function formatClock(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function setExactAmount() {
+      if (activeOrder) document.getElementById("amountInput").value = (activeOrder.amount_paise / 100);
+    }
+
+    function setShortAmount() {
+      if (!activeOrder) return;
+      const fullRupees = activeOrder.amount_paise / 100;
+      document.getElementById("amountInput").value = fullRupees > 5 ? 5 : Math.max(1, Math.floor(fullRupees / 2));
+    }
+
+    function showActiveOrder(order) {
+      activeOrder = order;
+      document.getElementById("idleBody").style.display = "none";
+      document.getElementById("activeOrderBody").style.display = "block";
+      document.getElementById("cupDot").style.background = cupMeta.color;
+      document.getElementById("cupTitle").textContent = `Cup ${cupNum} • ${cupMeta.name}`;
+      document.getElementById("refCode").textContent = `Ref: ${order.ref}`;
+      document.getElementById("boundRefNote").textContent = order.ref;
+      document.getElementById("amountInput").value = order.amount_paise % 100 === 0
+        ? (order.amount_paise / 100)
+        : (order.amount_paise / 100).toFixed(2);
+
+      secondsLeft = Number(order.seconds_left || 300);
+      updateTimerLabel();
+      clearInterval(countdownTimer);
+      countdownTimer = setInterval(() => {
+        if (secondsLeft > 0) secondsLeft--;
+        updateTimerLabel();
+      }, 1000);
+    }
+
+    function updateTimerLabel() {
+      const el = document.getElementById("timerPill");
+      el.textContent = secondsLeft > 0 ? `Expires in ${formatClock(secondsLeft)}` : "Window Expired";
+    }
+
+    function showIdle() {
+      activeOrder = null;
+      clearInterval(countdownTimer);
+      document.getElementById("activeOrderBody").style.display = "none";
+      document.getElementById("idleBody").style.display = "block";
+      document.getElementById("idleTitle").textContent = `Cup ${cupNum} (${cupMeta.name}) Is Free`;
+      document.getElementById("idleCupNum").textContent = String(cupNum);
+    }
+
+    function showReceipt({ utr, rupees, isFake }) {
+      currentReceiptUtr = utr;
+      document.getElementById("checkoutView").style.display = "none";
+      document.getElementById("receiptView").style.display = "block";
+      document.getElementById("rcptAmount").textContent = `₹${rupees}`;
+      document.getElementById("rcptUtr").textContent = utr;
+      document.getElementById("rcptRef").textContent = activeOrder ? activeOrder.ref : "—";
+      document.getElementById("rcptCup").textContent = `Cup ${cupNum} (${cupMeta.name})`;
+      document.getElementById("rcptTime").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      document.getElementById("copyBtn").textContent = "Copy";
+      document.getElementById("discreetWatermark").textContent = isFake ? "Demo: Fake Screenshot (₹0 sent to bank feed)" : "NPCI UPI • Bank Feed Notified";
+    }
+
+    async function submitRealPayment() {
+      if (!activeOrder) return;
+      const rupees = parseFloat(document.getElementById("amountInput").value);
+      if (!rupees || rupees <= 0) { alert("Enter a valid amount"); return; }
+
+      const amountPaise = Math.round(rupees * 100);
+      const utr = randUtr();
+      const btn = document.getElementById("payBtn");
+      btn.disabled = true;
+      btn.textContent = "Processing UPI...";
+
+      if (!isMockMode) {
+        try {
+          const res = await fetch("/feed", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ utr, order_ref: activeOrder.ref, amount_paise: amountPaise }),
+          });
+          if (!res.ok) throw new Error("Feed error");
+        } catch {
+          btn.disabled = false;
+          btn.textContent = "Pay Now via UPI";
+          alert("Could not reach server. Check hotspot connection.");
+          return;
+        }
+      }
+
+      btn.disabled = false;
+      btn.textContent = "Pay Now via UPI";
+      showReceipt({ utr, rupees, isFake: false });
+    }
+
+    function triggerFakeScreenshot() {
+      if (!activeOrder) return;
+      const rupees = parseFloat(document.getElementById("amountInput").value) || (activeOrder.amount_paise / 100);
+      showReceipt({ utr: randUtr(), rupees, isFake: true });
+    }
+
+    function copyUtr() {
+      if (navigator.clipboard) navigator.clipboard.writeText(currentReceiptUtr).catch(() => {});
+      document.getElementById("copyBtn").textContent = "Copied ✓";
+    }
+
+    function resetToCheckout() {
+      document.getElementById("receiptView").style.display = "none";
+      document.getElementById("checkoutView").style.display = "block";
+      loadCupOrder();
+    }
+
+    async function loadCupOrder() {
+      try {
+        const res = await fetch(`/cup/${cupNum}`);
+        if (!res.ok) throw new Error("offline");
+        const order = await res.json();
+        if (order && order.id) showActiveOrder(order);
+        else showIdle();
+      } catch {
+        isMockMode = true;
+        document.getElementById("mockChip").style.display = "inline-block";
+        showActiveOrder({ id: 1, ref: "G1001", cup: cupNum, amount_paise: 1000, seconds_left: 285 });
+      }
+    }
+
+    loadCupOrder();
+  </script>
+</body>
+</html>
