@@ -3,87 +3,92 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Glass Shield — UPI Fraud Defense Counter</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>Selvam's Tea Stall — Glass Shield Counter</title>
   <style>
     :root {
-      --bg-page: #edf2fa;
-      --surface: #ffffff;
-      --surface-tint: #f4f7fd;
+      --bg-page: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-tint: #FAF7F2;
 
-      --navy-950: #071226;
-      --navy-900: #0c1d3d;
-      --navy-800: #132b57;
-      --navy-700: #1d3f7a;
-      --navy-600: #2956a3;
-      --royal-blue: #2563eb;
-      --ice-blue: #dbe8ff;
-      --gold: #d4a348;
-      --gold-soft: #f2d99b;
+      --espresso: #2B1B12;
+      --espresso-ink: #23170F;
+      --cocoa-border: #4A3528;
+      --coffee: #5C3A21;
+      --coffee-hover: #462B18;
+      --stone-border: #E8E0D5;
+      --outline-border: #D6C9B8;
+      --taupe: #78685B;
 
-      --text-main: #0c1b36;
-      --text-muted: #526585;
-      --border: #cfdcf0;
-      --border-strong: #9eb7de;
+      --navy-950: #2B1B12;
+      --navy-900: #23170F;
+      --navy-800: #4A3528;
+      --navy-700: #5C3A21;
+      --royal-blue: #5C3A21;
+      --ice-blue: #FEF6E7;
+      --gold: #5C3A21;
+      --gold-soft: #E8E0D5;
 
-      --green: #147444;
-      --green-bg: #e7f7ef;
-      --green-border: #7fd0a5;
-      --red: #b41e36;
-      --red-bg: #fdecef;
-      --red-border: #eb8c9c;
-      --amber: #9a550f;
-      --amber-bg: #fef3e1;
+      --text-main: #23170F;
+      --text-muted: #78685B;
+      --border: #E8E0D5;
+      --border-strong: #D6C9B8;
 
-      --font-display: "Outfit", "Segoe UI", system-ui, sans-serif;
-      --font-body: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
-      --font-mono: ui-monospace, "Cascadia Code", monospace;
-      --radius: 18px;
-      --shadow: 0 10px 28px rgba(12, 29, 61, 0.09);
+      --green: #1D6F42;
+      --green-bg: #EBF7F0;
+      --green-border: #BBE2CC;
+      --red: #B91C1C;
+      --red-bg: #FEF2F2;
+      --red-border: #F8C9C9;
+      --amber: #B45309;
+      --amber-bg: #FEF6E7;
+      --amber-border: #F5D6A1;
+      --grey-ink: #475569;
+      --grey-bg: #F1EFEA;
+      --grey-border: #CBD5E1;
+
+      --font-display: Georgia, "Times New Roman", serif;
+      --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, monospace;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(43, 27, 18, 0.05);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    button { touch-action: manipulation; }
 
+    html, body { overflow-x: hidden; }
     body {
       margin: 0;
       min-height: 100vh;
       font-family: var(--font-body);
       color: var(--text-main);
       background-color: var(--bg-page);
-      background-image:
-        radial-gradient(circle at 8% 5%, rgba(37, 99, 235, 0.14) 0%, transparent 40%),
-        radial-gradient(circle at 92% 10%, rgba(19, 43, 87, 0.16) 0%, transparent 42%),
-        radial-gradient(circle at 50% 96%, rgba(212, 163, 72, 0.1) 0%, transparent 45%),
-        radial-gradient(rgba(19, 43, 87, 0.07) 1px, transparent 1px);
-      background-size: auto, auto, auto, 22px 22px;
       padding-bottom: 96px;
       transition: background 0.3s ease;
     }
 
-    /* --- Calm Grey Outage Mode ("Can't Verify") --- */
-    body.feed-offline { background-color: #d6dae0; background-image: none; }
-    body.feed-offline .topbar { background: linear-gradient(135deg, #4b5563, #374151); border-bottom-color: #9ca3af; }
+    /* --- Calm Grey Outage Mode ("Feed Offline — Can't Verify") --- */
+    body.feed-offline { background-color: var(--grey-bg); }
+    body.feed-offline .topbar { background: #334155; border-bottom-color: var(--grey-border); }
     body.feed-offline .order-card.state-WAITING,
-    body.feed-offline .order-card.state-NOT_RECEIVED { background: #e5e7eb; border-color: #9ca3af; box-shadow: none; }
-    body.feed-offline .glass-liquid { background: linear-gradient(180deg, #9ca3af, #6b7280) !important; }
+    body.feed-offline .order-card.state-NOT_RECEIVED { background: #F8FAFC; border-color: var(--grey-border); box-shadow: none; }
+    body.feed-offline .glass-liquid { background: linear-gradient(180deg, #94a3b8, #64748b) !important; }
     body.feed-offline .steam-group { opacity: 0; }
 
-    /* --- Deep Navy FinTech Header --- */
+    /* --- Deep Espresso Header --- */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 52%, var(--navy-800) 100%);
-      color: #f8fbff;
-      padding: 13px 16px;
-      border-bottom: 3px solid var(--gold);
-      box-shadow: 0 8px 24px rgba(7, 18, 38, 0.32);
+      background: var(--espresso);
+      color: #FAF7F2;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--cocoa-border);
+      box-shadow: 0 2px 8px rgba(43, 27, 18, 0.14);
     }
 
     .topbar-inner {
-      max-width: 1020px;
+      max-width: 1040px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -95,39 +100,44 @@
     .brand { display: flex; align-items: center; gap: 11px; }
 
     .brand-emblem {
-      width: 44px; height: 44px;
-      border-radius: 13px;
-      background: linear-gradient(145deg, #2b5cb8, #102652);
-      border: 2px solid var(--gold-soft);
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      background: var(--coffee);
+      border: 1px solid rgba(250, 247, 242, 0.25);
       display: grid; place-items: center;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
       flex-shrink: 0;
     }
 
     .brand h1 {
       margin: 0;
       font-family: var(--font-display);
-      font-size: 1.38rem;
-      font-weight: 800;
+      font-size: 1.32rem;
+      font-weight: 700;
       letter-spacing: -0.01em;
-      line-height: 1.08;
-      color: #ffffff;
+      line-height: 1.1;
+      color: #FAF7F2;
     }
 
     .brand-sub {
       display: block;
       font-size: 0.72rem;
-      color: #b7cef4;
+      color: #D6C9B8;
       font-weight: 500;
       margin-top: 2px;
     }
 
-    .top-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .sync-note {
+      font-size: 0.73rem;
+      color: #D6C9B8;
+      font-family: var(--font-mono);
+    }
 
     .trust-pill {
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -136,13 +146,14 @@
     }
 
     .trust-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-    .trust-ok { background: rgba(20, 184, 118, 0.16); color: #86efac; border-color: rgba(134, 239, 172, 0.42); }
-    .trust-tampered { background: #9f1239; color: #ffe4e6; border-color: #fda4af; animation: pulseAlert 0.9s infinite; }
-    .trust-offline { background: rgba(229, 231, 235, 0.22); color: #f3f4f6; border-color: #d1d5db; }
+    .trust-ok { background: rgba(29, 111, 66, 0.25); color: #BBE2CC; border-color: rgba(187, 226, 204, 0.45); }
+    .trust-tampered { background: #B91C1C; color: #FEF2F2; border-color: #F8C9C9; animation: pulseAlert 0.9s infinite; }
+    .trust-offline { background: #F1EFEA; color: #475569; border-color: #CBD5E1; }
 
     .mock-pill {
-      background: var(--gold-soft);
-      color: var(--navy-950);
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 0.67rem;
@@ -151,47 +162,47 @@
     }
 
     .sound-btn {
-      border: 1px solid rgba(183, 206, 244, 0.38);
-      background: rgba(255, 255, 255, 0.08);
-      color: #eef5ff;
-      padding: 6px 13px;
-      border-radius: 999px;
+      border: 1px solid var(--cocoa-border);
+      background: rgba(250, 247, 242, 0.08);
+      color: #FAF7F2;
+      padding: 6px 12px;
+      border-radius: 8px;
       font-family: var(--font-body);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       cursor: pointer;
       transition: 0.16s;
     }
 
-    .sound-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .sound-btn:hover { background: rgba(250, 247, 242, 0.16); }
     .sound-btn.active {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      border-color: #93c5fd;
-      color: #ffffff;
+      background: var(--coffee);
+      border-color: #D6C9B8;
+      color: #FFFFFF;
     }
 
-    @keyframes pulseAlert { 0%, 100% { opacity: 1; } 50% { opacity: 0.52; } }
+    @keyframes pulseAlert { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 
     .outage-banner {
       display: none;
-      background: #4b5563;
-      color: #ffffff;
-      padding: 12px 16px;
+      background: var(--grey-bg);
+      color: var(--grey-ink);
+      padding: 10px 16px;
       text-align: center;
       font-weight: 700;
-      font-size: 0.88rem;
-      border-bottom: 2px solid #9ca3af;
+      font-size: 0.85rem;
+      border-bottom: 1px solid var(--grey-border);
     }
     body.feed-offline .outage-banner { display: block; }
 
-    .container { max-width: 1020px; margin: 0 auto; padding: 16px 14px 14px; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 14px; }
 
-    /* --- Live Fraud Shield Telemetry Strip --- */
+    /* --- 4-Card KPI Strip --- */
     .shield-strip {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 9px;
-      margin-bottom: 13px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
     @media (min-width: 680px) {
@@ -200,96 +211,86 @@
 
     .shield-tile {
       background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 15px;
-      padding: 11px 13px;
-      box-shadow: 0 6px 18px rgba(12, 29, 61, 0.06);
+      border: 1px solid var(--stone-border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
       position: relative;
       overflow: hidden;
     }
 
-    .shield-tile::before {
-      content: "";
-      position: absolute;
-      left: 0; top: 0; bottom: 0; width: 4px;
-      background: var(--tile-accent, var(--navy-700));
-    }
-
     .shield-kicker {
-      font-size: 0.66rem;
+      font-size: 0.68rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--text-muted);
+      color: var(--taupe);
     }
 
     .shield-value {
       font-family: var(--font-display);
       font-size: 1.55rem;
-      font-weight: 800;
-      line-height: 1.12;
-      margin-top: 2px;
-      color: var(--navy-900);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-top: 3px;
+      color: var(--espresso-ink);
       font-variant-numeric: tabular-nums;
     }
 
     .shield-note {
-      font-size: 0.69rem;
-      color: var(--text-muted);
+      font-size: 0.7rem;
+      color: var(--taupe);
       margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* --- Live Threat Radar Ticker --- */
+    /* --- Dark Espresso UPI Soundbox Bar --- */
     .radar-bar {
-      background: linear-gradient(90deg, var(--navy-950), var(--navy-800));
-      color: #f8fbff;
-      border: 1px solid rgba(212, 163, 72, 0.55);
-      border-radius: 13px;
-      padding: 9px 13px;
-      margin-bottom: 15px;
+      background: var(--espresso);
+      color: #FAF7F2;
+      border: 1px solid var(--cocoa-border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 0.76rem;
-      box-shadow: 0 6px 16px rgba(7, 18, 38, 0.14);
+      flex-wrap: wrap;
+      font-size: 0.77rem;
+      box-shadow: var(--shadow);
     }
 
-    .radar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .radar-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+
+    .soundbox-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+      flex-shrink: 0;
+    }
+    body.feed-offline .soundbox-dot { background: #94a3b8; box-shadow: none; }
 
     .radar-tag {
-      background: var(--gold-soft);
-      color: var(--navy-950);
-      font-size: 0.64rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 6px;
+      font-weight: 700;
+      color: #FAF7F2;
       flex-shrink: 0;
-      letter-spacing: 0.05em;
     }
 
-    .radar-msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #dbe8ff; }
+    .radar-msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #D6C9B8; }
 
-    /* --- Navy POS Order Pad --- */
+    .soundbox-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+
+    /* --- Order Pad --- */
     .order-pad {
       background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 22px;
-      padding: 17px;
+      border: 1px solid var(--stone-border);
+      border-radius: var(--radius);
+      padding: 16px;
       box-shadow: var(--shadow);
-      margin-bottom: 18px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .order-pad::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0; height: 4px;
-      background: linear-gradient(90deg, var(--navy-900), var(--royal-blue), var(--gold));
+      margin-bottom: 16px;
     }
 
     .vertical-bar {
@@ -304,9 +305,9 @@
     .vertical-pills { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .v-pill {
-      border: 1px solid var(--border-strong);
-      background: var(--surface-tint);
-      color: var(--navy-800);
+      border: 1px solid var(--outline-border);
+      background: var(--surface);
+      color: var(--espresso);
       padding: 5px 11px;
       border-radius: 999px;
       font-family: var(--font-body);
@@ -317,9 +318,9 @@
     }
 
     .v-pill.active {
-      background: var(--navy-900);
-      border-color: var(--gold);
-      color: #ffffff;
+      background: var(--coffee);
+      border-color: var(--coffee);
+      color: #FFFFFF;
     }
 
     .pad-header {
@@ -342,13 +343,12 @@
     .pad-subtitle { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
 
     .amount-box {
-      background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
-      border: 1.5px solid var(--gold);
-      border-radius: 14px;
-      padding: 7px 16px;
+      background: var(--espresso);
+      border: 1px solid var(--cocoa-border);
+      border-radius: 10px;
+      padding: 7px 14px;
       text-align: right;
       min-width: 112px;
-      box-shadow: 0 4px 14px rgba(12, 29, 61, 0.18);
     }
 
     .amount-box small {
@@ -356,18 +356,40 @@
       font-size: 0.6rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--gold-soft);
+      color: #D6C9B8;
       font-weight: 700;
     }
 
     .running-total {
       font-family: var(--font-display);
-      font-size: 1.75rem;
-      font-weight: 800;
+      font-size: 1.7rem;
+      font-weight: 700;
       line-height: 1.08;
-      color: #ffffff;
+      color: #FAF7F2;
       font-variant-numeric: tabular-nums;
     }
+
+    .menu-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .menu-chip {
+      padding: 8px 11px;
+      min-height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--outline-border);
+      background: var(--bg-page);
+      color: var(--espresso-ink);
+      font-family: var(--font-body);
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+    .menu-chip:hover { border-color: var(--coffee); background: #EFE8DE; }
+    .menu-chip:active { transform: scale(0.96); }
 
     .price-row {
       display: grid;
@@ -380,10 +402,11 @@
 
     .price-btn {
       padding: 10px 6px;
-      border-radius: 11px;
-      border: 1.5px solid #c3d5f0;
-      background: linear-gradient(180deg, #ffffff 0%, #eef4fc 100%);
-      color: var(--navy-900);
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--outline-border);
+      background: var(--surface);
+      color: var(--espresso);
       font-family: var(--font-body);
       font-weight: 700;
       font-size: 0.9rem;
@@ -391,9 +414,9 @@
       transition: 0.12s;
     }
 
-    .price-btn:hover { border-color: var(--royal-blue); background: var(--ice-blue); }
+    .price-btn:hover { border-color: var(--coffee); background: var(--bg-page); }
     .price-btn:active { transform: scale(0.95); }
-    .price-btn.clear-btn { background: #feecef; border-color: #f0b5c0; color: #9c1a30; }
+    .price-btn.clear-btn { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
 
     .cup-grid {
       display: grid;
@@ -412,8 +435,8 @@
       justify-content: center;
       gap: 3px;
       padding: 10px 6px;
-      border-radius: 15px;
-      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      border: 1px solid var(--stone-border);
       background: #ffffff;
       color: var(--text-main);
       font-family: var(--font-body);
@@ -423,89 +446,85 @@
       transition: 0.14s;
     }
 
-    .cup-btn:hover:not(:disabled) { border-color: var(--royal-blue); background: var(--surface-tint); transform: translateY(-2px); }
+    .cup-btn:hover:not(:disabled) { border-color: var(--coffee); background: var(--bg-page); transform: translateY(-1px); }
 
     .cup-btn.selected {
-      background: linear-gradient(155deg, var(--navy-800) 0%, var(--navy-950) 100%);
-      border-color: var(--gold);
-      color: #ffffff;
-      box-shadow: 0 8px 18px rgba(12, 29, 61, 0.32);
-      transform: translateY(-2px);
+      background: var(--espresso);
+      border-color: var(--coffee);
+      color: #FAF7F2;
+      box-shadow: 0 4px 12px rgba(43, 27, 18, 0.22);
+      transform: translateY(-1px);
     }
 
-    .cup-btn.selected .cup-num-tag { color: var(--gold-soft); }
-    .cup-btn:disabled { opacity: 0.45; background: #e8eef7; border-style: dashed; cursor: not-allowed; }
+    .cup-btn.selected .cup-num-tag { color: #D6C9B8; }
+    .cup-btn:disabled { opacity: 0.45; background: var(--grey-bg); border-style: dashed; cursor: not-allowed; }
     .cup-num-tag { font-size: 0.66rem; color: var(--text-muted); font-weight: 600; }
 
     .busy-tag {
       position: absolute; top: 5px; right: 5px;
-      background: var(--navy-950); color: var(--gold-soft);
+      background: var(--espresso); color: #FAF7F2;
       font-size: 0.54rem; padding: 2px 5px; border-radius: 5px; font-weight: 800;
     }
 
     .serve-btn {
       width: 100%;
-      padding: 14px 18px;
-      border-radius: 14px;
-      border: 1.5px solid rgba(212, 163, 72, 0.55);
-      background: linear-gradient(135deg, var(--navy-700) 0%, var(--navy-900) 58%, var(--navy-950) 100%);
+      min-height: 48px;
+      padding: 13px 18px;
+      border-radius: 10px;
+      border: none;
+      background: var(--coffee);
       color: #ffffff;
-      font-family: var(--font-display);
-      font-size: 1.02rem;
+      font-family: var(--font-body);
+      font-size: 0.98rem;
       font-weight: 700;
-      letter-spacing: 0.01em;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(12, 29, 61, 0.28);
+      box-shadow: 0 2px 6px rgba(43, 27, 18, 0.18);
       transition: 0.15s;
     }
 
-    .serve-btn:hover:not(:disabled) { filter: brightness(1.12); }
-    .serve-btn:disabled { background: #b8c7dc; border-color: transparent; color: #5b6d87; box-shadow: none; cursor: not-allowed; }
+    .serve-btn:hover:not(:disabled) { background: var(--coffee-hover); }
+    .serve-btn:disabled { background: #E8E0D5; color: var(--taupe); box-shadow: none; cursor: not-allowed; }
 
-    /* --- Deep Navy Multi-Tab Bar --- */
+    /* --- Clean Underline Tabs --- */
     .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: #dae5f5;
-      border: 1px solid var(--border);
-      padding: 6px;
-      border-radius: 15px;
+      display: flex;
+      gap: 18px;
+      border-bottom: 1px solid var(--stone-border);
       margin-bottom: 15px;
+      padding: 0 4px;
     }
 
     .tab-btn {
-      border: 1px solid transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
       background: transparent;
-      color: var(--navy-800);
-      padding: 10px 6px;
-      border-radius: 10px;
+      color: var(--taupe);
+      padding: 9px 4px;
       font-family: var(--font-body);
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 6px;
+      display: flex; align-items: center; gap: 6px;
       transition: 0.16s;
+      margin-bottom: -1px;
     }
 
     .tab-btn.active {
-      background: linear-gradient(135deg, var(--navy-800), var(--navy-950));
-      border-color: var(--gold);
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(12, 29, 61, 0.26);
+      border-bottom-color: var(--coffee);
+      color: var(--espresso-ink);
     }
 
     .tab-count {
-      background: rgba(19, 43, 87, 0.14);
-      color: var(--navy-900);
+      background: #EDE6DC;
+      color: var(--espresso);
       padding: 1px 7px;
       border-radius: 999px;
       font-size: 0.7rem;
       font-weight: 800;
     }
 
-    .tab-btn.active .tab-count { background: rgba(255, 255, 255, 0.2); color: #ffffff; }
-    .tab-count.alert { background: #c81e3a !important; color: #ffffff !important; }
+    .tab-btn.active .tab-count { background: var(--coffee); color: #ffffff; }
+    .tab-count.alert { background: var(--red) !important; color: #ffffff !important; }
 
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
@@ -522,11 +541,11 @@
       box-shadow: var(--shadow);
     }
 
-    .order-card.state-WAITING { border-color: #8cb0e6; }
-    .order-card.state-PAID { border-color: var(--green-border); background: linear-gradient(145deg, #f1fbf5, #ffffff); }
-    .order-card.state-NOT_RECEIVED { border-color: var(--red-border); background: linear-gradient(145deg, #fff2f4, #ffffff); }
-    .order-card.state-CLOSED { border-color: #d4dce8; background: #f3f6fa; opacity: 0.78; }
-    .order-card.is-flagged.state-WAITING { border-color: var(--red); box-shadow: 0 0 0 2px rgba(180, 30, 54, 0.16), var(--shadow); }
+    .order-card.state-WAITING { border-color: var(--amber-border); }
+    .order-card.state-PAID { border-color: var(--green-border); background: var(--green-bg); }
+    .order-card.state-NOT_RECEIVED { border-color: var(--red-border); background: var(--red-bg); }
+    .order-card.state-CLOSED { border-color: var(--grey-border); background: var(--grey-bg); opacity: 0.82; }
+    .order-card.is-flagged.state-WAITING { border-color: var(--red); box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.15), var(--shadow); }
 
     .card-main { display: flex; gap: 13px; align-items: center; cursor: pointer; }
 
@@ -545,10 +564,10 @@
 
     .glass-vessel {
       width: 44px; height: 66px;
-      border: 2.5px solid var(--navy-800);
-      border-top: 2.5px solid var(--gold);
+      border: 2px solid var(--espresso);
+      border-top: 2px solid var(--coffee);
       border-radius: 4px 4px 12px 12px;
-      position: relative; overflow: hidden; background: #f2f6fd;
+      position: relative; overflow: hidden; background: var(--bg-page);
     }
 
     .glass-vessel::after {
@@ -559,14 +578,14 @@
 
     .glass-liquid {
       position: absolute; bottom: 0; left: 0; right: 0; height: 100%;
-      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 50%, #0f2557 100%);
+      background: linear-gradient(180deg, #b07442 0%, #6b4226 55%, #3b2212 100%);
       transition: height 0.9s linear, background 0.35s ease;
     }
 
     .glass-liquid::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: rgba(255,255,255,0.45); }
-    .state-PAID .glass-liquid { background: linear-gradient(180deg, #52cf8a, #1d8a52 60%, #125d36); }
-    .state-NOT_RECEIVED .glass-liquid { background: linear-gradient(180deg, #f06a80, #be223c 65%, #841428); }
-    .state-CLOSED .glass-liquid { background: linear-gradient(180deg, #9fb0c7, #6d7f99); }
+    .state-PAID .glass-liquid { background: linear-gradient(180deg, #34a867, #1D6F42 65%, #124d2c); }
+    .state-NOT_RECEIVED .glass-liquid { background: linear-gradient(180deg, #ef4444, #B91C1C 65%, #7f1d1d); }
+    .state-CLOSED .glass-liquid { background: linear-gradient(180deg, #94a3b8, #64748b); }
 
     .card-info { flex: 1; min-width: 0; }
     .card-top-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
@@ -579,21 +598,21 @@
     .cup-dot { width: 9px; height: 9px; border-radius: 50%; }
 
     .status-badge { padding: 3px 8px; border-radius: 7px; font-size: 0.67rem; font-weight: 800; letter-spacing: 0.04em; }
-    .status-WAITING { background: var(--ice-blue); color: var(--navy-800); border: 1px solid #a8c4f0; }
+    .status-WAITING { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
     .status-PAID { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
     .status-NOT_RECEIVED { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
-    .status-CLOSED { background: #e5ebf4; color: #526585; border: 1px solid #c6d2e3; }
-    body.feed-offline .status-WAITING { background: #4b5563; color: #ffffff; border-color: #6b7280; }
+    .status-CLOSED { background: var(--grey-bg); color: var(--grey-ink); border: 1px solid var(--grey-border); }
+    body.feed-offline .status-WAITING { background: var(--grey-bg); color: var(--grey-ink); border-color: var(--grey-border); }
 
     .card-mid-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 2px 0; }
-    .order-amount { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; color: var(--navy-900); }
+    .order-amount { font-family: var(--font-display); font-size: 1.55rem; font-weight: 700; color: var(--espresso-ink); }
     .order-ref {
-      font-size: 0.77rem; font-weight: 700; color: var(--navy-700);
+      font-size: 0.74rem; font-weight: 700; color: #FFFFFF;
       font-family: var(--font-mono); margin-left: 6px;
-      background: #ebf2fd; border: 1px solid #c3d6f2; padding: 2px 7px; border-radius: 6px;
+      background: var(--espresso); padding: 2px 8px; border-radius: 999px;
     }
 
-    .countdown { font-size: 0.96rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--royal-blue); }
+    .countdown { font-size: 0.94rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--amber); }
     .state-PAID .countdown { color: var(--green); }
     .state-NOT_RECEIVED .countdown { color: var(--red); }
     .state-CLOSED .countdown { color: #64748b; }
@@ -632,12 +651,13 @@
     .utr-input:focus { border-color: var(--royal-blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16); }
 
     .btn-sm {
-      padding: 9px 13px; border-radius: 10px; border: 1.5px solid transparent;
+      padding: 8px 13px; border-radius: 8px; border: 1px solid transparent;
       font-family: var(--font-body); font-weight: 700; font-size: 0.78rem; cursor: pointer;
     }
-    .btn-check { background: linear-gradient(135deg, var(--navy-700), var(--navy-950)); color: #ffffff; border-color: rgba(212, 163, 72, 0.45); }
-    .btn-check:hover { filter: brightness(1.12); }
-    .btn-close { background: var(--surface-tint); border-color: var(--border-strong); color: var(--navy-800); }
+    .btn-check { background: var(--coffee); color: #ffffff; }
+    .btn-check:hover { background: var(--coffee-hover); }
+    .btn-close { background: #ffffff; border-color: var(--outline-border); color: var(--espresso); }
+    .btn-close:hover { background: var(--bg-page); }
 
     .check-inline-msg { width: 100%; font-size: 0.77rem; font-weight: 700; margin-top: 4px; padding: 6px 10px; border-radius: 8px; display: none; }
     .check-inline-msg.show { display: block; }
@@ -677,17 +697,17 @@
     .export-row { display: flex; gap: 9px; flex-wrap: wrap; margin-bottom: 12px; }
     .btn-export {
       display: inline-flex; align-items: center; gap: 7px;
-      background: linear-gradient(135deg, var(--navy-700), var(--navy-950));
-      color: #ffffff; text-decoration: none; padding: 10px 16px;
-      border-radius: 12px; font-weight: 700; font-size: 0.83rem;
-      border: 1px solid var(--gold);
+      background: var(--coffee);
+      color: #ffffff; text-decoration: none; padding: 9px 15px;
+      border-radius: 8px; font-weight: 700; font-size: 0.82rem;
     }
+    .btn-export:hover { background: var(--coffee-hover); }
 
-    .audit-table-wrap { background: var(--surface); border: 1.5px solid var(--border); border-radius: 15px; overflow-x: auto; margin-bottom: 15px; }
+    .audit-table-wrap { background: var(--surface); border: 1px solid var(--stone-border); border-radius: var(--radius); overflow-x: auto; margin-bottom: 15px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.79rem; }
-    th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid #e3ecf8; }
-    th { background: #eef4fc; font-weight: 800; color: var(--navy-800); font-size: 0.7rem; text-transform: uppercase; }
-    td code { background: #e4eefc; padding: 2px 6px; border-radius: 5px; font-family: var(--font-mono); color: var(--navy-900); }
+    th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--stone-border); }
+    th { background: var(--bg-page); font-weight: 800; color: var(--espresso); font-size: 0.7rem; text-transform: uppercase; }
+    td code { background: var(--bg-page); padding: 2px 6px; border-radius: 5px; font-family: var(--font-mono); color: var(--espresso-ink); border: 1px solid var(--stone-border); }
 
     .empty-state {
       background: rgba(255, 255, 255, 0.86); border: 1.5px dashed var(--border-strong);
@@ -724,64 +744,69 @@
     <div class="topbar-inner">
       <div class="brand">
         <div class="brand-emblem" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f2d99b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FAF7F2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2.5l7 3v5.5c0 4.8-3 8.5-7 10.5-4-2-7-5.7-7-10.5V5.5l7-3z" fill="rgba(255,255,255,0.12)"/>
             <path d="M9.2 12l2 2 3.8-4" stroke="#ffffff"/>
           </svg>
         </div>
         <div>
-          <h1>Glass Shield • <span id="shopHeading">Selvam Tea Stall</span></h1>
-          <span class="brand-sub" id="shopSub">செல்வம் டீ ஸ்டால் • Zero-Trust UPI Attribution</span>
+          <h1><span id="shopHeading">Selvam's Tea Stall</span></h1>
+          <span class="brand-sub" id="shopSub">செல்வம் டீ ஸ்டால் · Glass Shield Counter</span>
         </div>
       </div>
 
       <div class="top-right">
+        <span class="sync-note">Live bank feed synced · selvamtea@okaxis</span>
         <span id="mockBadge" class="mock-pill" style="display:none;">PREVIEW MODE</span>
         <span id="trustBadge" class="trust-pill trust-ok">
           <span class="trust-dot"></span>
           <span id="trustText">Feed: Verified (HMAC)</span>
         </span>
-        <button id="soundToggle" class="sound-btn" onclick="toggleSound()">🔇 Voice &amp; Chime</button>
       </div>
     </div>
   </header>
 
   <div id="outageBanner" class="outage-banner">
-    ⏸ Bank Feed Offline — Outage-Safe Mode Active (Timers Paused • Zero False Accusations)
+    ⏸ Feed Offline — Can't Verify (Timers Paused · Zero False Accusations)
   </div>
 
   <main class="container">
-    <!-- Live Fraud Shield Telemetry -->
+    <!-- 4-Card KPI Strip -->
     <section class="shield-strip">
-      <div class="shield-tile" style="--tile-accent:#147444">
-        <div class="shield-kicker">Verified In Bank</div>
+      <div class="shield-tile">
+        <div class="shield-kicker">Verified Revenue</div>
         <div id="statVerified" class="shield-value" style="color:var(--green)">₹0</div>
-        <div id="statVerifiedSub" class="shield-note">0 settled orders</div>
+        <div id="statVerifiedSub" class="shield-note">0 verified orders</div>
       </div>
-      <div class="shield-tile" style="--tile-accent:#b41e36">
-        <div class="shield-kicker">Scams Blocked</div>
+      <div class="shield-tile">
+        <div class="shield-kicker">Scams Blocked / Flagged</div>
         <div id="statBlocked" class="shield-value" style="color:var(--red)">0</div>
         <div class="shield-note">Fake / Replay / Short / Spoof</div>
       </div>
-      <div class="shield-tile" style="--tile-accent:#d4a348">
+      <div class="shield-tile">
         <div class="shield-kicker">Money Protected</div>
-        <div id="statProtected" class="shield-value" style="color:#8f6012">₹0</div>
+        <div id="statProtected" class="shield-value" style="color:var(--coffee)">₹0</div>
         <div class="shield-note">Caught before walk-away</div>
       </div>
-      <div class="shield-tile" style="--tile-accent:#1d3f7a">
-        <div class="shield-kicker">Active Counter</div>
-        <div id="statActive" class="shield-value" style="color:var(--navy-800)">0 / 6</div>
-        <div class="shield-note">Bound QR tokens live</div>
+      <div class="shield-tile">
+        <div class="shield-kicker">HMAC Feed Integrity</div>
+        <div id="statIntegrity" class="shield-value" style="color:var(--green);font-size:1.22rem;padding-top:4px;">VERIFIED</div>
+        <div id="statActive" class="shield-note">0 / 6 tokens live</div>
       </div>
     </section>
 
-    <!-- Live Threat Radar Ticker -->
+    <!-- Dark Espresso UPI Soundbox Bar -->
     <div class="radar-bar">
       <div class="radar-left">
-        <span class="radar-tag">SHIELD RADAR</span>
-        <span id="radarMsg" class="radar-msg">Monitoring bank feed webhooks &amp; UTR verification attempts...</span>
+        <span class="soundbox-dot"></span>
+        <span class="radar-tag">UPI Soundbox</span>
+        <span id="radarMsg" class="radar-msg">Listening for verified bank credits and fraud alerts in real time</span>
       </div>
-      <span id="radarTime" style="font-size:0.7rem;color:var(--gold-soft);flex-shrink:0;font-weight:700;">LIVE</span>
+      <div class="soundbox-actions">
+        <span id="radarTime" style="font-size:0.7rem;color:#D6C9B8;font-family:var(--font-mono);font-weight:700;">LIVE</span>
+        <button id="soundToggle" class="sound-btn" onclick="toggleSound()">🔇 Voice &amp; Chime</button>
+        <button class="sound-btn" onclick="playPaidChime()">🔔 Test Chime</button>
+      </div>
     </div>
 
     <!-- Counter POS Pad with Vertical Switcher -->
@@ -809,6 +834,7 @@
         </div>
       </div>
 
+      <div class="menu-row" id="menuRow"></div>
       <div class="price-row" id="priceRow"></div>
       <div class="cup-grid" id="cupGrid"></div>
       <button id="serveBtn" class="serve-btn" onclick="serveCup()">Bind Token &amp; Serve</button>
@@ -823,7 +849,7 @@
         Flagged &amp; Late <span id="countFlagged" class="tab-count">0</span>
       </button>
       <button class="tab-btn" data-tab="audit" onclick="switchTab('audit')">
-        Audit &amp; CSV
+        Shift Audit &amp; CSV
       </button>
     </nav>
 
@@ -910,10 +936,10 @@
 
   <script>
     const PRESETS = {
-      chai:     { shop: "Selvam Tea Stall",    sub: "செல்வம் டீ ஸ்டால் • Zero-Trust UPI Attribution", title: "Pour Chai & Bind QR Token", unit: "Cup",   prices: [500, 1000, 1500, 2000, 5000] },
-      canteen:  { shop: "College Canteen",     sub: "High-Rush Counter • Zero-Trust UPI Attribution", title: "Issue Meal Token & Bind QR", unit: "Tray",  prices: [2000, 4000, 6000, 8000, 12000] },
-      bakery:   { shop: "Fresh Bakes Counter", sub: "Quick Checkout • Zero-Trust UPI Attribution",   title: "Bind Counter Token & Pack", unit: "Token", prices: [2500, 5000, 10000, 20000, 50000] },
-      pharmacy: { shop: "CarePlus Pharmacy",   sub: "Rx Counter • Zero-Trust UPI Attribution",       title: "Bind Slip & Dispense",      unit: "Slip",  prices: [5000, 10000, 20000, 50000, 100000] },
+      chai:     { shop: "Selvam's Tea Stall",  sub: "செல்வம் டீ ஸ்டால் · Glass Shield Counter", title: "Pour Chai & Bind QR Token", unit: "Cup",   prices: [500, 1000, 1500, 2000, 5000], menu: [{ name: "Tea", paise: 1200 }, { name: "Ginger Tea", paise: 1500 }, { name: "Masala Tea", paise: 1500 }, { name: "Coffee", paise: 1500 }, { name: "Vada", paise: 1000 }, { name: "Puff", paise: 2000 }] },
+      canteen:  { shop: "College Canteen",     sub: "High-Rush Counter · Glass Shield",         title: "Issue Meal Token & Bind QR", unit: "Tray",  prices: [2000, 4000, 6000, 8000, 12000], menu: [{ name: "Samosa", paise: 1500 }, { name: "Veg Meals", paise: 6000 }, { name: "Fried Rice", paise: 7000 }, { name: "Juice", paise: 2500 }] },
+      bakery:   { shop: "Fresh Bakes Counter", sub: "Quick Checkout · Glass Shield",            title: "Bind Counter Token & Pack", unit: "Token", prices: [2500, 5000, 10000, 20000, 50000], menu: [{ name: "Bun", paise: 2000 }, { name: "Cake Slice", paise: 4000 }, { name: "Veg Puff", paise: 2000 }, { name: "Biscuit Pack", paise: 3000 }] },
+      pharmacy: { shop: "CarePlus Pharmacy",   sub: "Rx Counter · Glass Shield",                title: "Bind Slip & Dispense",      unit: "Slip",  prices: [5000, 10000, 20000, 50000, 100000], menu: [{ name: "ORS", paise: 2200 }, { name: "Paracetamol", paise: 3000 }, { name: "Bandage", paise: 4500 }, { name: "Syrup", paise: 8500 }] },
     };
 
     const CUPS = [
@@ -978,7 +1004,7 @@
       return o.state === "NOT_RECEIVED" || (o.state === "WAITING" && Boolean(o.claimed_utr));
     }
     function statusLabel(state) {
-      return state === "PAID" ? "RECEIVED" : state === "NOT_RECEIVED" ? "NOT RECEIVED" : state;
+      return state === "PAID" ? "VERIFIED & PAID" : state === "NOT_RECEIVED" ? "EXPIRED" : state;
     }
     function showToast(msg, kind = "") {
       const el = document.getElementById("toast");
@@ -1090,6 +1116,9 @@
     function renderOrderPad() {
       const preset = PRESETS[currentPresetKey];
       document.getElementById("runningTotal").textContent = formatRupees(selectedAmountPaise);
+      document.getElementById("menuRow").innerHTML = (preset.menu || [])
+        .map(m => `<button class="menu-chip" onclick="addPrice(${m.paise})">${escapeHtml(m.name)} ${formatRupees(m.paise)}</button>`)
+        .join("");
       document.getElementById("priceRow").innerHTML =
         preset.prices.map(p => `<button class="price-btn" onclick="addPrice(${p})">+${formatRupees(p)}</button>`).join("") +
         `<button class="price-btn clear-btn" onclick="clearPrice()">Clear</button>`;
@@ -1360,7 +1389,14 @@
       document.getElementById("statVerifiedSub").textContent = `${paidCount} verified order${paidCount === 1 ? "" : "s"}`;
       document.getElementById("statBlocked").textContent = String(blockedCount);
       document.getElementById("statProtected").textContent = formatRupees(protectedPaise);
-      document.getElementById("statActive").textContent = `${activeCount} / 6`;
+
+      const integrityEl = document.getElementById("statIntegrity");
+      const integrityVal = shield.hmac_integrity || (appState.feed_up ? "VERIFIED" : "OFFLINE");
+      if (integrityEl) {
+        integrityEl.textContent = integrityVal;
+        integrityEl.style.color = integrityVal === "TAMPER_BLOCKED" ? "var(--red)" : integrityVal === "OFFLINE" ? "var(--grey-ink)" : "var(--green)";
+      }
+      document.getElementById("statActive").textContent = `${activeCount} / 6 tokens live`;
 
       const latestEvent = events[0];
       if (latestEvent) {

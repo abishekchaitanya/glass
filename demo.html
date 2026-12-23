@@ -3,62 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Glass Shield — Live FinTech Demo</title>
+  <title>Selvam's Tea Stall — Glass Shield Demo</title>
   <script src="./qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #050a14;
-      --panel: #0c1426;
-      --border: #1e2d4d;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --blue: #3b82f6;
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --gold: #e5b85c;
+      --bg: #FAF7F2;
+      --panel: #FFFFFF;
+      --espresso: #2B1B12;
+      --espresso-ink: #23170F;
+      --cocoa: #4A3528;
+      --coffee: #5C3A21;
+      --coffee-hover: #462B18;
+      --border: #E8E0D5;
+      --outline: #D6C9B8;
+      --text: #23170F;
+      --muted: #78685B;
+      --green: #1D6F42;
+      --green-bg: #EBF7F0;
+      --green-border: #BBE2CC;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, monospace;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; font-family: var(--font-sans); }
     html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); overflow: hidden; }
     body { display: flex; flex-direction: column; }
 
-    /* Compact Header */
+    /* Compact Espresso Header */
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      padding: 8px 14px; background: #091122; border-bottom: 1px solid var(--border); flex-shrink: 0;
+      padding: 8px 14px; background: var(--espresso); color: #FAF7F2; border-bottom: 1px solid var(--cocoa); flex-shrink: 0;
     }
     .brand { display: flex; align-items: center; gap: 9px; }
     .brand-icon {
       width: 28px; height: 28px; border-radius: 8px;
-      background: linear-gradient(135deg, #1d4ed8, #0f172a); border: 1px solid rgba(229, 184, 92, 0.55);
+      background: var(--coffee); border: 1px solid rgba(250, 247, 242, 0.25);
       display: grid; place-items: center; font-size: 0.95rem;
     }
-    .brand-title { font-size: 0.98rem; font-weight: 800; letter-spacing: -0.01em; }
-    .brand-sub { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .brand-title { font-family: var(--font-serif); font-size: 1.02rem; font-weight: 700; color: #FAF7F2; }
+    .brand-sub { font-size: 0.71rem; color: #D6C9B8; font-weight: 500; }
 
     .actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .btn {
-      border: 1px solid var(--border); background: #13203b; color: var(--text);
-      padding: 6px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;
+      border: 1px solid var(--outline); background: #FFFFFF; color: var(--espresso);
+      padding: 6px 11px; border-radius: 8px; font-size: 0.77rem; font-weight: 700;
       cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
-      transition: filter 0.15s, border-color 0.15s;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .btn:hover { filter: brightness(1.15); border-color: #3b82f6; }
-    .btn-prep { background: linear-gradient(135deg, #1d4ed8, #1e3a8a); border-color: #60a5fa; }
-    .btn-qr { background: #172554; border-color: rgba(229, 184, 92, 0.6); color: #fef3c7; }
-    .btn-pitch.active { background: #1e293b; border-color: var(--gold); color: var(--gold); }
-    .btn-csv { background: #052e16; border-color: #166534; color: #bbf7d0; }
+    .btn:hover { background: var(--bg); border-color: var(--coffee); }
+    .btn-prep { background: var(--coffee); border-color: var(--coffee); color: #FFFFFF; }
+    .btn-prep:hover { background: var(--coffee-hover); }
+    .btn-pitch.active { background: var(--espresso); border-color: #D6C9B8; color: #FAF7F2; }
+    .btn-csv { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
 
     /* Collapsible Pitch Script */
     .pitch-banner {
-      display: none; background: #0b162c; border-bottom: 1px solid var(--border);
-      padding: 8px 14px; font-size: 0.75rem; color: #e2e8f0; flex-shrink: 0;
+      display: none; background: #FFFFFF; border-bottom: 1px solid var(--border);
+      padding: 8px 14px; font-size: 0.74rem; color: var(--espresso-ink); flex-shrink: 0;
     }
     .pitch-banner.open { display: block; }
     .pitch-steps {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 12px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 10px;
     }
-    .pitch-step { background: rgba(15, 23, 42, 0.75); border: 1px solid #1e293b; border-radius: 6px; padding: 5px 8px; line-height: 1.35; }
-    .pitch-step b { color: var(--gold); }
+    .pitch-step { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; line-height: 1.35; }
+    .pitch-step b { color: var(--coffee); }
 
     /* 3-Column Workspace */
     .workspace {
@@ -68,19 +76,19 @@
     .col {
       min-height: 0; display: flex; flex-direction: column;
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      box-shadow: 0 1px 3px rgba(43, 27, 18, 0.05);
     }
     .col-head {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 6px 10px; background: #0f1a33; border-bottom: 1px solid var(--border);
-      font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
+      padding: 6px 10px; background: var(--bg); border-bottom: 1px solid var(--border);
+      font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
       flex-shrink: 0;
     }
-    .col iframe { width: 100%; flex: 1; min-height: 0; border: 0; background: #fff; }
-    .col-arena iframe { background: #070d1a; }
+    .col iframe { width: 100%; flex: 1; min-height: 0; border: 0; background: var(--bg); }
 
     /* Center Phone Frame & Cup Switcher */
     .col-phone {
-      background: radial-gradient(circle at top, #13213f, #070d1a);
+      background: #F4EFE7;
       padding: 8px 10px 10px; align-items: center;
     }
     .cup-switcher {
@@ -88,74 +96,74 @@
       width: 100%; margin-bottom: 8px; flex-shrink: 0;
     }
     .cup-pill {
-      border: 1px solid var(--border); background: #0f1930; color: var(--muted);
+      border: 1px solid var(--outline); background: #FFFFFF; color: var(--muted);
       border-radius: 8px; padding: 5px 3px; font-size: 0.7rem; font-weight: 700;
       cursor: pointer; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       transition: 0.15s;
     }
-    .cup-pill:hover { border-color: #60a5fa; color: #fff; }
+    .cup-pill:hover { border-color: var(--coffee); color: var(--espresso); }
     .cup-pill.waiting {
-      background: rgba(34, 197, 94, 0.16); border-color: var(--green); color: #bbf7d0;
+      background: var(--green-bg); border-color: var(--green-border); color: var(--green);
       animation: cupPulse 1.6s infinite;
     }
     .cup-pill.selected {
-      background: #1d4ed8; border-color: #93c5fd; color: #ffffff; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35);
+      background: var(--coffee); border-color: var(--coffee); color: #FFFFFF;
     }
     @keyframes cupPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.35); }
-      50% { box-shadow: 0 0 0 4px rgba(34, 197, 94, 0); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(29, 111, 66, 0.3); }
+      50% { box-shadow: 0 0 0 4px rgba(29, 111, 66, 0); }
     }
 
     .phone-chassis {
       flex: 1; min-height: 0; width: 100%; max-width: 360px;
-      background: #020617; border: 3px solid #2a3958; border-radius: 28px;
+      background: var(--espresso); border: 3px solid var(--cocoa); border-radius: 26px;
       padding: 10px 8px 12px; display: flex; flex-direction: column;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 12px 28px rgba(43, 27, 18, 0.24);
     }
     .phone-notch {
-      width: 74px; height: 6px; border-radius: 999px; background: #1e293b;
+      width: 72px; height: 5px; border-radius: 999px; background: var(--cocoa);
       margin: 0 auto 8px; flex-shrink: 0;
     }
     .phone-screen {
-      flex: 1; min-height: 0; border-radius: 18px; overflow: hidden; background: #fff;
+      flex: 1; min-height: 0; border-radius: 16px; overflow: hidden; background: var(--bg);
       display: flex; flex-direction: column;
     }
     .phone-screen iframe { width: 100%; flex: 1; min-height: 0; border: 0; }
 
     /* Judge Phone QR Modal */
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8);
-      backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; padding: 16px;
+      display: none; position: fixed; inset: 0; background: rgba(35, 23, 15, 0.72);
+      backdrop-filter: blur(3px); z-index: 100; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #0f172a; border: 1px solid #334155; border-radius: 16px;
-      max-width: 640px; width: 100%; padding: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px;
+      max-width: 640px; width: 100%; padding: 18px; box-shadow: 0 20px 50px rgba(35, 23, 15, 0.35);
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .modal-head h2 { margin: 0; font-size: 1.08rem; }
+    .modal-head h2 { margin: 0; font-family: var(--font-serif); font-size: 1.08rem; color: var(--espresso-ink); }
     .modal-close {
-      background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+      background: var(--bg); color: var(--espresso); border: 1px solid var(--outline);
       border-radius: 8px; padding: 5px 10px; font-weight: 700; cursor: pointer;
     }
     .modal-origin {
-      background: #020617; border: 1px solid #1e293b; border-radius: 8px;
-      padding: 8px 12px; font-family: ui-monospace, monospace; font-size: 0.86rem;
-      color: #60a5fa; text-align: center; margin-bottom: 14px;
+      background: var(--espresso); border: 1px solid var(--cocoa); border-radius: 8px;
+      padding: 8px 12px; font-family: var(--font-mono); font-size: 0.85rem;
+      color: #FAF7F2; text-align: center; margin-bottom: 14px;
     }
     .qr-pair { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
     .qr-tile {
-      background: #111c33; border: 1px solid #22324f; border-radius: 12px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
       padding: 12px; text-align: center;
     }
-    .qr-tile h3 { margin: 0 0 8px; font-size: 0.9rem; color: #f8fafc; }
+    .qr-tile h3 { margin: 0 0 8px; font-family: var(--font-serif); font-size: 0.92rem; color: var(--espresso-ink); }
     .qr-white {
-      display: inline-flex; padding: 10px; background: #fff; border-radius: 10px;
+      display: inline-flex; padding: 10px; background: #fff; border: 1px solid var(--border); border-radius: 10px;
       min-width: 170px; min-height: 170px; align-items: center; justify-content: center;
     }
     .qr-url {
-      margin-top: 8px; font-family: ui-monospace, monospace; font-size: 0.72rem;
-      color: #94a3b8; word-break: break-all;
+      margin-top: 8px; font-family: var(--font-mono); font-size: 0.71rem;
+      color: var(--muted); word-break: break-all;
     }
   </style>
 </head>
@@ -164,14 +172,14 @@
     <div class="brand">
       <div class="brand-icon">🛡️</div>
       <div>
-        <div class="brand-title">Glass Shield — Live FinTech Demo</div>
-        <div class="brand-sub">Zero-Trust UPI Payment Attribution • 3-Surface Mission Control</div>
+        <div class="brand-title">Selvam's Tea Stall — Glass Shield Demo</div>
+        <div class="brand-sub">Zero-Trust UPI Payment Attribution · 3-Surface Mission Control</div>
       </div>
     </div>
 
     <div class="actions">
       <button id="prepBtn" class="btn btn-prep" onclick="prepDemo()">🚀 Prep 60s Judge Demo</button>
-      <button class="btn btn-qr" onclick="openQrModal()">📱 Judge Phone QR</button>
+      <button class="btn" onclick="openQrModal()">📱 Judge Phone QR</button>
       <button id="pitchBtn" class="btn btn-pitch" onclick="togglePitch()">📋 Pitch Script</button>
       <a class="btn btn-csv" href="/export.csv" target="_blank">⬇ Day-End CSV</a>
     </div>
@@ -218,6 +226,10 @@
         <button class="modal-close" onclick="closeQrModal()">Close ✕</button>
       </div>
       <div id="modalOrigin" class="modal-origin">Detecting LAN IP…</div>
+      <div id="ipSwitchRow" style="display:none;align-items:center;justify-content:center;gap:8px;margin:-6px 0 12px;font-size:0.78rem;color:#78685B;">
+        <label for="ipSelect" style="font-weight:700;">Adapter IP:</label>
+        <select id="ipSelect" onchange="renderModalQrs()" style="padding:4px 8px;border:1px solid #D6C9B8;border-radius:6px;font-family:var(--font-mono);font-size:0.76rem;color:#23170F;background:#FAF7F2;"></select>
+      </div>
       <div class="qr-pair">
         <div class="qr-tile">
           <h3>Customer Payer (Cup 1)</h3>
@@ -298,18 +310,12 @@
       btn.classList.toggle("active", isOpen);
     }
 
-    async function openQrModal() {
-      document.getElementById("qrModal").classList.add("open");
-      let origin = location.origin;
-      try {
-        const res = await fetch("/network-info");
-        if (res.ok) {
-          const info = await res.json();
-          if (info.ip && info.ip !== "127.0.0.1" && info.lan_origin) {
-            origin = info.lan_origin;
-          }
-        }
-      } catch {}
+    let qrPort = 8000;
+
+    function renderModalQrs() {
+      const sel = document.getElementById("ipSelect");
+      const ip = sel && sel.value ? sel.value : null;
+      const origin = ip ? `http://${ip}:${qrPort}` : location.origin;
 
       document.getElementById("modalOrigin").textContent = origin;
       const payerUrl = `${origin}/payer.html?cup=1`;
@@ -325,6 +331,31 @@
         new QRCode(pBox, { text: payerUrl, width: 150, height: 150, correctLevel: QRCode.CorrectLevel.M });
         new QRCode(cBox, { text: counterUrl, width: 150, height: 150, correctLevel: QRCode.CorrectLevel.M });
       }
+    }
+
+    async function openQrModal() {
+      document.getElementById("qrModal").classList.add("open");
+      const sel = document.getElementById("ipSelect");
+      const row = document.getElementById("ipSwitchRow");
+      sel.innerHTML = "";
+      row.style.display = "none";
+      try {
+        const res = await fetch("/network-info");
+        if (res.ok) {
+          const info = await res.json();
+          qrPort = info.port || 8000;
+          const ips = Array.isArray(info.all_ips) && info.all_ips.length ? info.all_ips : (info.ip ? [info.ip] : []);
+          ips.forEach(ip => {
+            const opt = document.createElement("option");
+            opt.value = ip;
+            opt.textContent = ip;
+            sel.appendChild(opt);
+          });
+          if (info.ip) sel.value = info.ip;
+          if (ips.length > 1) row.style.display = "flex";
+        }
+      } catch {}
+      renderModalQrs();
     }
 
     function closeQrModal() {

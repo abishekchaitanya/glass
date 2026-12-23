@@ -51,26 +51,54 @@ def now_ts() -> int:
     return int(time.time())
 
 
-def detect_lan_ip() -> str:
+def _ip_priority(ip: str) -> tuple[int, str]:
+    if ip.startswith("192.168.137."):
+        return (0, ip)
+    if ip.startswith("192.168."):
+        return (1, ip)
+    if ip.startswith("10."):
+        return (2, ip)
+    parts = ip.split(".")
+    if len(parts) == 4 and parts[0] == "172":
+        try:
+            second = int(parts[1])
+            if 16 <= second <= 31:
+                return (3, ip)
+        except ValueError:
+            pass
+    return (4, ip)
+
+
+def detect_lan_ips() -> list[str]:
+    found: set[str] = set()
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.setblocking(False)
+        s.settimeout(0.2)
         try:
             s.connect(("8.8.8.8", 80))
             ip = s.getsockname()[0]
-            if ip and not ip.startswith("127."):
-                return ip
+            if ip and not ip.startswith("127.") and not ip.startswith("169.254."):
+                found.add(ip)
         finally:
             s.close()
     except OSError:
         pass
+
     try:
-        ip = socket.gethostbyname(socket.gethostname())
-        if ip and not ip.startswith("127."):
-            return ip
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ip = info[4][0]
+            if ip and not ip.startswith("127.") and not ip.startswith("169.254."):
+                found.add(ip)
     except OSError:
         pass
-    return "127.0.0.1"
+
+    if not found:
+        return ["127.0.0.1"]
+    return sorted(found, key=_ip_priority)
+
+
+def detect_lan_ip() -> str:
+    return detect_lan_ips()[0]
 
 
 def get_conn() -> sqlite3.Connection:
@@ -439,10 +467,12 @@ def get_state():
 
 @app.get("/network-info")
 def get_network_info(request: Request):
-    ip = detect_lan_ip()
+    ips = detect_lan_ips()
+    ip = ips[0]
     port = request.url.port or 8000
     return {
         "ip": ip,
+        "all_ips": ips,
         "port": port,
         "lan_origin": f"http://{ip}:{port}",
     }

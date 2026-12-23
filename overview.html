@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selvam's Tea Stall · Glass Shield</title>
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --espresso: #2B1B12;
+      --espresso-ink: #23170F;
+      --cocoa: #4A3528;
+      --coffee: #5C3A21;
+      --coffee-hover: #462B18;
+      --border: #E8E0D5;
+      --outline: #D6C9B8;
+      --taupe: #78685B;
+      --green: #1D6F42;
+      --red: #B91C1C;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, monospace;
+      --shadow: 0 1px 3px rgba(43, 27, 18, 0.05);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--espresso-ink); font-family: var(--font-sans); }
+
+    .topbar {
+      background: var(--espresso);
+      color: #FAF7F2;
+      border-bottom: 1px solid var(--cocoa);
+      padding: 13px 18px;
+    }
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #FAF7F2;
+    }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .nav-link {
+      color: #FAF7F2;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--cocoa);
+      background: rgba(250, 247, 242, 0.08);
+    }
+    .nav-link:hover { background: var(--coffee); }
+
+    .container { max-width: 1040px; margin: 0 auto; padding: 28px 18px 40px; }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--coffee);
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-family: var(--font-serif);
+      font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+      line-height: 1.15;
+      color: var(--espresso-ink);
+    }
+    .hero p {
+      margin: 0 0 18px;
+      max-width: 700px;
+      color: var(--taupe);
+      font-size: 0.98rem;
+      line-height: 1.5;
+    }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--coffee);
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .btn-primary:hover { background: var(--coffee-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--espresso);
+      border: 1px solid var(--outline);
+      text-decoration: none;
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .btn-secondary:hover { background: var(--bg); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    @media (min-width: 700px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--taupe);
+    }
+    .stat-val {
+      font-family: var(--font-serif);
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .launch-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .launch-card h2 {
+      margin: 0 0 6px;
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      color: var(--espresso-ink);
+    }
+    .launch-card p { margin: 0; font-size: 0.85rem; color: var(--taupe); line-height: 1.45; }
+    .launch-link {
+      align-self: flex-start;
+      color: var(--coffee);
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">Selvam's Tea Stall · Glass Shield</div>
+      <nav class="nav-links">
+        <a class="nav-link" href="/demo.html">Mission Control</a>
+        <a class="nav-link" href="/counter.html">Counter Display</a>
+        <a class="nav-link" href="/arena.html">Cheat Arena</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="kicker">FinTech F-I · Physical-Token UPI Attribution</div>
+      <h1>Zero fake screenshots during the morning chai rush.</h1>
+      <p>
+        UPI Soundboxes announce that money arrived. Glass Shield proves which customer paid—binding every physical token to a live bank feed to block fake screenshots, reused UTRs, and short-pays in real time.
+      </p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="/demo.html">Launch 3-Screen Mission Control</a>
+        <a class="btn-secondary" href="/counter.html">Open Counter Display</a>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Verified Revenue</div>
+        <div id="ovRev" class="stat-val" style="color:var(--green)">₹0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Scams Blocked</div>
+        <div id="ovBlocked" class="stat-val" style="color:var(--red)">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Money Protected</div>
+        <div id="ovProtected" class="stat-val" style="color:var(--coffee)">₹0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Feed Integrity</div>
+        <div id="ovIntegrity" class="stat-val" style="color:var(--green);font-size:1.2rem;padding-top:4px;">VERIFIED</div>
+      </div>
+    </section>
+
+    <section class="cards-grid">
+      <article class="launch-card">
+        <div>
+          <h2>Selvam's Counter POS</h2>
+          <p>Tap menu items, bind physical Cup/Tray/Token/Slip #1–6, and watch live green/red verification with UPI Soundbox voice alerts.</p>
+        </div>
+        <a class="launch-link" href="/counter.html">Open /counter.html ↗</a>
+      </article>
+
+      <article class="launch-card">
+        <div>
+          <h2>Customer UPI &amp; Razorpay Pay</h2>
+          <p>Auto-wakes when a token is served. Supports GPay, PhonePe, Paytm deep links, Razorpay-style checkout, and fake screenshot simulation.</p>
+        </div>
+        <a class="launch-link" href="/payer.html?cup=1">Open /payer.html?cup=1 ↗</a>
+      </article>
+
+      <article class="launch-card">
+        <div>
+          <h2>Cheat Arena &amp; Token QRs</h2>
+          <p>Trigger short-pays, UTR replays, fake claims, tampered HMAC webhooks, and outage mode—plus scan-ready LAN QRs for phones.</p>
+        </div>
+        <a class="launch-link" href="/arena.html">Open /arena.html ↗</a>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    function fmtRs(p) {
+      const n = Number(p || 0);
+      return n % 100 === 0 ? `₹${n / 100}` : `₹${(n / 100).toFixed(2)}`;
+    }
+    async function loadStats() {
+      try {
+        const res = await fetch("/state");
+        if (!res.ok) return;
+        const s = await res.json();
+        document.getElementById("ovRev").textContent = fmtRs(s.today?.received_paise);
+        document.getElementById("ovBlocked").textContent = String(s.shield?.scams_blocked ?? 0);
+        document.getElementById("ovProtected").textContent = fmtRs(s.shield?.money_protected_paise);
+        const integ = s.shield?.hmac_integrity || (s.feed_up ? "VERIFIED" : "OFFLINE");
+        const el = document.getElementById("ovIntegrity");
+        el.textContent = integ;
+        el.style.color = integ === "TAMPER_BLOCKED" ? "var(--red)" : integ === "OFFLINE" ? "#475569" : "var(--green)";
+      } catch {}
+    }
+    loadStats();
+    setInterval(loadStats, 2500);
+  </script>
+</body>
+</html>
